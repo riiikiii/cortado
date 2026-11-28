@@ -3080,8 +3080,8 @@ somewhere. In this chapter, we’ll discuss:</p>
 <li>Using <code>cargo</code>, Rust’s package manager and build system</li>
 </ul>
 <div class="chapter-break" id="mdbook-page-ch01-01-installation" style="break-before: page; page-break-before: always;"></div>
-<h1 id="installation-1"><a href="#installation-1" class="header">Installation</a></h1>
-<h2 id="installation"><a class="header" href="#installation">Installation</a></h2>
+<h1 id="installation-1"><span id="installation"></span><a href="#installation-1" class="header">Installation</a></h1>
+
 <p>The first step is to install Rust. We’ll download Rust through <code>rustup</code>, a
 command line tool for managing Rust versions and associated tools. You’ll need
 an internet connection for the download.</p>
@@ -3207,8 +3207,8 @@ download them later. Once you have run this command, you do not need to keep the
 <code>--offline</code> flag with all <code>cargo</code> commands in the rest of the book to use these
 cached versions instead of attempting to use the network.</p>
 <div class="chapter-break" id="mdbook-page-ch01-02-hello-world" style="break-before: page; page-break-before: always;"></div>
-<h1 id="hello-world-1"><a href="#hello-world-1" class="header">Hello, World!</a></h1>
-<h2 id="hello-world"><a class="header" href="#hello-world">Hello, World!</a></h2>
+<h1 id="hello-world-1"><span id="hello-world"></span><a href="#hello-world-1" class="header">Hello, World!</a></h1>
+
 <p>Now that you’ve installed Rust, it’s time to write your first Rust program.
 It’s traditional when learning a new language to write a little program that
 prints the text <code>Hello, world!</code> to the screen, so we’ll do the same here!</p>
@@ -3361,8 +3361,8 @@ grows, you’ll want to manage all the options and make it easy to share your
 code. Next, we’ll introduce you to the Cargo tool, which will help you write
 real-world Rust programs.</p>
 <div class="chapter-break" id="mdbook-page-ch01-03-hello-cargo" style="break-before: page; page-break-before: always;"></div>
-<h1 id="hello-cargo-1"><a href="#hello-cargo-1" class="header">Hello, Cargo!</a></h1>
-<h2 id="hello-cargo"><a class="header" href="#hello-cargo">Hello, Cargo!</a></h2>
+<h1 id="hello-cargo-1"><span id="hello-cargo"></span><a href="#hello-cargo-1" class="header">Hello, Cargo!</a></h1>
+
 <p>Cargo is Rust’s build system and package manager. Most Rustaceans use this tool
 to manage their Rust projects because Cargo handles a lot of tasks for you,
 such as building your code, downloading the libraries your code depends on, and
@@ -4672,8 +4672,8 @@ been reserved for functionality that might be added to Rust in the future. You
 can find the list of the keywords in <a href="#a---keywords">Appendix A</a><!-- ignore -->.</p>
 </section>
 <div class="chapter-break" id="mdbook-page-ch03-01-variables-and-mutability" style="break-before: page; page-break-before: always;"></div>
-<h1 id="variables-and-mutability-1"><a href="#variables-and-mutability-1" class="header">Variables and Mutability</a></h1>
-<h2 id="variables-and-mutability"><a class="header" href="#variables-and-mutability">Variables and Mutability</a></h2>
+<h1 id="variables-and-mutability-1"><span id="variables-and-mutability"></span><a href="#variables-and-mutability-1" class="header">Variables and Mutability</a></h1>
+
 <p>As mentioned in the <a href="#storing-values-with-variables">“Storing Values with
 Variables”</a><!-- ignore --> section, by default,
 variables are immutable. This is one of many nudges Rust gives you to write
@@ -4871,8 +4871,8 @@ error: could not compile `variables` (bin "variables") due to 1 previous error
 <p>Now that we’ve explored how variables work, let’s look at more data types they
 can have.</p>
 <div class="chapter-break" id="mdbook-page-ch03-02-data-types" style="break-before: page; page-break-before: always;"></div>
-<h1 id="data-types-1"><a href="#data-types-1" class="header">Data Types</a></h1>
-<h2 id="data-types"><a class="header" href="#data-types">Data Types</a></h2>
+<h1 id="data-types-1"><span id="data-types"></span><a href="#data-types-1" class="header">Data Types</a></h1>
+
 <p>Every value in Rust is of a certain <em>data type</em>, which tells Rust what kind of
 data is being specified so that it knows how to work with that data. We’ll look
 at two data type subsets: scalar and compound.</p>
@@ -5247,8 +5247,8 @@ kind of error by immediately exiting instead of allowing the memory access and
 continuing. Chapter 9 discusses more of Rust’s error handling and how you can
 write readable, safe code that neither panics nor allows invalid memory access.</p>
 <div class="chapter-break" id="mdbook-page-ch03-03-how-functions-work" style="break-before: page; page-break-before: always;"></div>
-<h1 id="functions-1"><a href="#functions-1" class="header">Functions</a></h1>
-<h2 id="functions"><a class="header" href="#functions">Functions</a></h2>
+<h1 id="functions-1"><span id="functions"></span><a href="#functions-1" class="header">Functions</a></h1>
+
 <p>Functions are prevalent in Rust code. You’ve already seen one of the most
 important functions in the language: the <code>main</code> function, which is the entry
 point of many programs. You’ve also seen the <code>fn</code> keyword, which allows you to
@@ -5525,8 +5525,8 @@ definition and results in an error. In this output, Rust provides a message to
 possibly help rectify this issue: It suggests removing the semicolon, which
 would fix the error.</p>
 <div class="chapter-break" id="mdbook-page-ch03-04-comments" style="break-before: page; page-break-before: always;"></div>
-<h1 id="comments-1"><a href="#comments-1" class="header">Comments</a></h1>
-<h2 id="comments"><a class="header" href="#comments">Comments</a></h2>
+<h1 id="comments-1"><span id="comments"></span><a href="#comments-1" class="header">Comments</a></h1>
+
 <p>All programmers strive to make their code easy to understand, but sometimes
 extra explanation is warranted. In these cases, programmers leave <em>comments</em> in
 their source code that the compiler will ignore but that people reading the
@@ -5561,8 +5561,8 @@ separate line above the code it’s annotating:</p>
 discuss in the <a href="#publishing-a-crate-to-cratesio-1">“Publishing a Crate to Crates.io”</a><!-- ignore -->
 section of Chapter 14.</p>
 <div class="chapter-break" id="mdbook-page-ch03-05-control-flow" style="break-before: page; page-break-before: always;"></div>
-<h1 id="control-flow-1"><a href="#control-flow-1" class="header">Control Flow</a></h1>
-<h2 id="control-flow"><a class="header" href="#control-flow">Control Flow</a></h2>
+<h1 id="control-flow-1"><span id="control-flow"></span><a href="#control-flow-1" class="header">Control Flow</a></h1>
+
 <p>The ability to run some code depending on whether a condition is <code>true</code> and the
 ability to run some code repeatedly while a condition is <code>true</code> are basic
 building blocks in most programming languages. The most common constructs that
@@ -6008,8 +6008,8 @@ needing a garbage collector, so it’s important to understand how ownership
 works. In this chapter, we’ll talk about ownership as well as several related
 features: borrowing, slices, and how Rust lays data out in memory.</p>
 <div class="chapter-break" id="mdbook-page-ch04-01-what-is-ownership" style="break-before: page; page-break-before: always;"></div>
-<h1 id="what-is-ownership-1"><a href="#what-is-ownership-1" class="header">What is Ownership?</a></h1>
-<h2 id="what-is-ownership"><a class="header" href="#what-is-ownership">What Is Ownership?</a></h2>
+<h1 id="what-is-ownership-1"><span id="what-is-ownership"></span><a href="#what-is-ownership-1" class="header">What is Ownership?</a></h1>
+
 <p><em>Ownership</em> is a set of rules that govern how a Rust program manages memory.
 All programs have to manage the way they use a computer’s memory while running.
 Some languages have garbage collection that regularly looks for no-longer-used
@@ -6527,8 +6527,8 @@ fn calculate_length(s: String) -&gt; (String, usize) {
 common. Luckily for us, Rust has a feature for using a value without
 transferring ownership: references.</p>
 <div class="chapter-break" id="mdbook-page-ch04-02-references-and-borrowing" style="break-before: page; page-break-before: always;"></div>
-<h1 id="references-and-borrowing-1"><a href="#references-and-borrowing-1" class="header">References and Borrowing</a></h1>
-<h2 id="references-and-borrowing"><a class="header" href="#references-and-borrowing">References and Borrowing</a></h2>
+<h1 id="references-and-borrowing-1"><span id="references-and-borrowing"></span><a href="#references-and-borrowing-1" class="header">References and Borrowing</a></h1>
+
 <p>The issue with the tuple code in Listing 4-5 is that we have to return the
 <code>String</code> to the calling function so that we can still use the <code>String</code> after
 the call to <code>calculate_length</code>, because the <code>String</code> was moved into
@@ -6872,8 +6872,8 @@ number of immutable references.</li>
 </ul>
 <p>Next, we’ll look at a different kind of reference: slices.</p>
 <div class="chapter-break" id="mdbook-page-ch04-03-slices" style="break-before: page; page-break-before: always;"></div>
-<h1 id="the-slice-type-1"><a href="#the-slice-type-1" class="header">The Slice Type</a></h1>
-<h2 id="the-slice-type"><a class="header" href="#the-slice-type">The Slice Type</a></h2>
+<h1 id="the-slice-type-1"><span id="the-slice-type"></span><a href="#the-slice-type-1" class="header">The Slice Type</a></h1>
+
 <p><em>Slices</em> let you reference a contiguous sequence of elements in a
 <a href="#common-collections">collection</a><!-- ignore -->. A slice is a kind
 of reference, so it does not have ownership.</p>
@@ -7307,8 +7307,8 @@ define associated functions, especially the kind of associated functions called
 (discussed in Chapter 6) are the building blocks for creating new types in your
 program’s domain to take full advantage of Rust’s compile-time type checking.</p>
 <div class="chapter-break" id="mdbook-page-ch05-01-defining-structs" style="break-before: page; page-break-before: always;"></div>
-<h1 id="defining-and-instantiating-structs-1"><a href="#defining-and-instantiating-structs-1" class="header">Defining and Instantiating Structs</a></h1>
-<h2 id="defining-and-instantiating-structs"><a class="header" href="#defining-and-instantiating-structs">Defining and Instantiating Structs</a></h2>
+<h1 id="defining-and-instantiating-structs-1"><span id="defining-and-instantiating-structs"></span><a href="#defining-and-instantiating-structs-1" class="header">Defining and Instantiating Structs</a></h1>
+
 <p>Structs are similar to tuples, discussed in <a href="#the-tuple-type">“The Tuple Type”</a><!--
 ignore --> section, in that both hold multiple related values. Like tuples, the
 pieces of a struct can be different types. Unlike with tuples, in a struct
@@ -7679,8 +7679,8 @@ pbcopy < listings/ch05-using-structs-to-structure-related-data/no-listing-02-ref
 paste above
 add `> ` before every line -->
 <div class="chapter-break" id="mdbook-page-ch05-02-example-structs" style="break-before: page; page-break-before: always;"></div>
-<h1 id="an-example-program-using-structs-1"><a href="#an-example-program-using-structs-1" class="header">An Example Program Using Structs</a></h1>
-<h2 id="an-example-program-using-structs"><a class="header" href="#an-example-program-using-structs">An Example Program Using Structs</a></h2>
+<h1 id="an-example-program-using-structs-1"><span id="an-example-program-using-structs"></span><a href="#an-example-program-using-structs-1" class="header">An Example Program Using Structs</a></h1>
+
 <p>To understand when we might want to use structs, let’s write a program that
 calculates the area of a rectangle. We’ll start by using single variables and
 then refactor the program until we’re using structs instead.</p>
@@ -7971,8 +7971,8 @@ because it won’t work with any other type. Let’s look at how we can continue
 refactor this code by turning the <code>area</code> function into an <code>area</code> method
 defined on our <code>Rectangle</code> type.</p>
 <div class="chapter-break" id="mdbook-page-ch05-03-method-syntax" style="break-before: page; page-break-before: always;"></div>
-<h1 id="methods-1"><a href="#methods-1" class="header">Methods</a></h1>
-<h2 id="methods"><a class="header" href="#methods">Methods</a></h2>
+<h1 id="methods-1"><span id="methods"></span><a href="#methods-1" class="header">Methods</a></h1>
+
 <p>Methods are similar to functions: We declare them with the <code>fn</code> keyword and a
 name, they can have parameters and a return value, and they contain some code
 that’s run when the method is called from somewhere else. Unlike functions,
@@ -8326,8 +8326,8 @@ code for different values of an enum. Finally, we’ll cover how the <code>if le
 construct is another convenient and concise idiom available to handle enums in
 your code.</p>
 <div class="chapter-break" id="mdbook-page-ch06-01-defining-an-enum" style="break-before: page; page-break-before: always;"></div>
-<h1 id="defining-an-enum-1"><a href="#defining-an-enum-1" class="header">Defining an Enum</a></h1>
-<h2 id="defining-an-enum"><a class="header" href="#defining-an-enum">Defining an Enum</a></h2>
+<h1 id="defining-an-enum-1"><span id="defining-an-enum"></span><a href="#defining-an-enum-1" class="header">Defining an Enum</a></h1>
+
 <p>Where structs give you a way of grouping together related fields and data, like
 a <code>Rectangle</code> with its <code>width</code> and <code>height</code>, enums give you a way of saying a
 value is one of a possible set of values. For example, we may want to say that
@@ -8730,10 +8730,10 @@ does just this when used with enums: It will run different code depending on
 which variant of the enum it has, and that code can use the data inside the
 matching value.</p>
 <div class="chapter-break" id="mdbook-page-ch06-02-match" style="break-before: page; page-break-before: always;"></div>
-<h1 id="the-match-control-flow-construct-1"><a href="#the-match-control-flow-construct-1" class="header">The match Control Flow Construct</a></h1>
+<h1 id="the-match-control-flow-construct-1"><span id="the-match-control-flow-construct"></span><a href="#the-match-control-flow-construct-1" class="header">The match Control Flow Construct</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="the-match-control-flow-operator"></a></p>
-<h2 id="the-match-control-flow-construct"><a class="header" href="#the-match-control-flow-construct">The <code>match</code> Control Flow Construct</a></h2>
+
 <p>Rust has an extremely powerful control flow construct called <code>match</code> that
 allows you to compare a value against a series of patterns and then execute
 code based on which pattern matches. Patterns can be made up of literal values,
@@ -9094,8 +9094,8 @@ code in this case.</p>
 <code>if let</code> syntax, which can be useful in situations where the <code>match</code> expression
 is a bit wordy.</p>
 <div class="chapter-break" id="mdbook-page-ch06-03-if-let" style="break-before: page; page-break-before: always;"></div>
-<h1 id="concise-control-flow-with-if-let-and-letelse-1"><a href="#concise-control-flow-with-if-let-and-letelse-1" class="header">Concise Control Flow with if let and let...else</a></h1>
-<h2 id="concise-control-flow-with-if-let-and-letelse"><a class="header" href="#concise-control-flow-with-if-let-and-letelse">Concise Control Flow with <code>if let</code> and <code>let...else</code></a></h2>
+<h1 id="concise-control-flow-with-if-let-and-letelse-1"><span id="concise-control-flow-with-if-let-and-letelse"></span><a href="#concise-control-flow-with-if-let-and-letelse-1" class="header">Concise Control Flow with if let and let...else</a></h1>
+
 <p>The <code>if let</code> syntax lets you combine <code>if</code> and <code>let</code> into a less verbose way to
 handle values that match one pattern while ignoring the rest. Consider the
 program in Listing 6-6 that matches on an <code>Option&lt;u8&gt;</code> value in the
@@ -9449,8 +9449,8 @@ paths</li>
 explain how to use them to manage scope. By the end, you should have a solid
 understanding of the module system and be able to work with scopes like a pro!</p>
 <div class="chapter-break" id="mdbook-page-ch07-01-packages-and-crates" style="break-before: page; page-break-before: always;"></div>
-<h1 id="packages-and-crates-1"><a href="#packages-and-crates-1" class="header">Packages and Crates</a></h1>
-<h2 id="packages-and-crates"><a class="header" href="#packages-and-crates">Packages and Crates</a></h2>
+<h1 id="packages-and-crates-1"><span id="packages-and-crates"></span><a href="#packages-and-crates-1" class="header">Packages and Crates</a></h1>
+
 <p>The first parts of the module system we’ll cover are packages and crates.</p>
 <p>A <em>crate</em> is the smallest amount of code that the Rust compiler considers at a
 time. Even if you run <code>rustc</code> rather than <code>cargo</code> and pass a single source code
@@ -9507,10 +9507,10 @@ and <em>src/lib.rs</em>, it has two crates: a binary and a library, both with th
 name as the package. A package can have multiple binary crates by placing files
 in the <em>src/bin</em> directory: Each file will be a separate binary crate.</p>
 <div class="chapter-break" id="mdbook-page-ch07-02-defining-modules-to-control-scope-and-privacy" style="break-before: page; page-break-before: always;"></div>
-<h1 id="control-scope-and-privacy-with-modules-1"><a href="#control-scope-and-privacy-with-modules-1" class="header">Control Scope and Privacy with Modules</a></h1>
+<h1 id="control-scope-and-privacy-with-modules-1"><span id="control-scope-and-privacy-with-modules"></span><a href="#control-scope-and-privacy-with-modules-1" class="header">Control Scope and Privacy with Modules</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="defining-modules-to-control-scope-and-privacy"></a></p>
-<h2 id="control-scope-and-privacy-with-modules"><a class="header" href="#control-scope-and-privacy-with-modules">Control Scope and Privacy with Modules</a></h2>
+
 <p>In this section, we’ll talk about modules and other parts of the module system,
 namely <em>paths</em>, which allow you to name items; the <code>use</code> keyword that brings a
 path into scope; and the <code>pub</code> keyword to make items public. We’ll also discuss
@@ -9675,8 +9675,8 @@ computer; this is a very apt comparison! Just like directories in a filesystem,
 you use modules to organize your code. And just like files in a directory, we
 need a way to find our modules.</p>
 <div class="chapter-break" id="mdbook-page-ch07-03-paths-for-referring-to-an-item-in-the-module-tree" style="break-before: page; page-break-before: always;"></div>
-<h1 id="paths-for-referring-to-an-item-in-the-module-tree-1"><a href="#paths-for-referring-to-an-item-in-the-module-tree-1" class="header">Paths for Referring to an Item in the Module Tree</a></h1>
-<h2 id="paths-for-referring-to-an-item-in-the-module-tree"><a class="header" href="#paths-for-referring-to-an-item-in-the-module-tree">Paths for Referring to an Item in the Module Tree</a></h2>
+<h1 id="paths-for-referring-to-an-item-in-the-module-tree-1"><span id="paths-for-referring-to-an-item-in-the-module-tree"></span><a href="#paths-for-referring-to-an-item-in-the-module-tree-1" class="header">Paths for Referring to an Item in the Module Tree</a></h1>
+
 <p>To show Rust where to find an item in a module tree, we use a path in the same
 way we use a path when navigating a filesystem. To call a function, we need to
 know its path.</p>
@@ -10047,8 +10047,8 @@ being private by default unless annotated with <code>pub</code>.</p>
 our last module system feature: the <code>use</code> keyword. We’ll cover <code>use</code> by itself
 first, and then we’ll show how to combine <code>pub</code> and <code>use</code>.</p>
 <div class="chapter-break" id="mdbook-page-ch07-04-bringing-paths-into-scope-with-the-use-keyword" style="break-before: page; page-break-before: always;"></div>
-<h1 id="bringing-paths-into-scope-with-the-use-keyword-1"><a href="#bringing-paths-into-scope-with-the-use-keyword-1" class="header">Bringing Paths Into Scope with the use Keyword</a></h1>
-<h2 id="bringing-paths-into-scope-with-the-use-keyword"><a class="header" href="#bringing-paths-into-scope-with-the-use-keyword">Bringing Paths into Scope with the <code>use</code> Keyword</a></h2>
+<h1 id="bringing-paths-into-scope-with-the-use-keyword-1"><span id="bringing-paths-into-scope-with-the-use-keyword"></span><a href="#bringing-paths-into-scope-with-the-use-keyword-1" class="header">Bringing Paths Into Scope with the use Keyword</a></h1>
+
 <p>Having to write out the paths to call functions can feel inconvenient and
 repetitive. In Listing 7-7, whether we chose the absolute or relative path to
 the <code>add_to_waitlist</code> function, every time we wanted to call <code>add_to_waitlist</code>
@@ -10444,8 +10444,8 @@ sometimes used as part of the prelude pattern: See <a href="https://doc.rust-lan
 documentation</a><!-- ignore --> for more
 information on that pattern.</p>
 <div class="chapter-break" id="mdbook-page-ch07-05-separating-modules-into-different-files" style="break-before: page; page-break-before: always;"></div>
-<h1 id="separating-modules-into-different-files-1"><a href="#separating-modules-into-different-files-1" class="header">Separating Modules into Different Files</a></h1>
-<h2 id="separating-modules-into-different-files"><a class="header" href="#separating-modules-into-different-files">Separating Modules into Different Files</a></h2>
+<h1 id="separating-modules-into-different-files-1"><span id="separating-modules-into-different-files"></span><a href="#separating-modules-into-different-files-1" class="header">Separating Modules into Different Files</a></h1>
+
 <p>So far, all the examples in this chapter defined multiple modules in one file.
 When modules get large, you might want to move their definitions to a separate
 file to make the code easier to navigate.</p>
@@ -10574,8 +10574,8 @@ see <a href="https://doc.rust-lang.org/std/collections/index.html">the documenta
 <p>We’ll discuss how to create and update vectors, strings, and hash maps, as well
 as what makes each special.</p>
 <div class="chapter-break" id="mdbook-page-ch08-01-vectors" style="break-before: page; page-break-before: always;"></div>
-<h1 id="storing-lists-of-values-with-vectors-1"><a href="#storing-lists-of-values-with-vectors-1" class="header">Storing Lists of Values with Vectors</a></h1>
-<h2 id="storing-lists-of-values-with-vectors"><a class="header" href="#storing-lists-of-values-with-vectors">Storing Lists of Values with Vectors</a></h2>
+<h1 id="storing-lists-of-values-with-vectors-1"><span id="storing-lists-of-values-with-vectors"></span><a href="#storing-lists-of-values-with-vectors-1" class="header">Storing Lists of Values with Vectors</a></h1>
+
 <p>The first collection type we’ll look at is <code>Vec&lt;T&gt;</code>, also known as a vector.
 Vectors allow you to store more than one value in a single data structure that
 puts all the values next to each other in memory. Vectors can only store values
@@ -10834,8 +10834,8 @@ references to contents of a vector are only used while the vector itself is
 valid.</p>
 <p>Let’s move on to the next collection type: <code>String</code>!</p>
 <div class="chapter-break" id="mdbook-page-ch08-02-strings" style="break-before: page; page-break-before: always;"></div>
-<h1 id="storing-utf-8-encoded-text-with-strings-1"><a href="#storing-utf-8-encoded-text-with-strings-1" class="header">Storing UTF-8 Encoded Text with Strings</a></h1>
-<h2 id="storing-utf-8-encoded-text-with-strings"><a class="header" href="#storing-utf-8-encoded-text-with-strings">Storing UTF-8 Encoded Text with Strings</a></h2>
+<h1 id="storing-utf-8-encoded-text-with-strings-1"><span id="storing-utf-8-encoded-text-with-strings"></span><a href="#storing-utf-8-encoded-text-with-strings-1" class="header">Storing UTF-8 Encoded Text with Strings</a></h1>
+
 <p>We talked about strings in Chapter 4, but we’ll look at them in more depth now.
 New Rustaceans commonly get stuck on strings for a combination of three
 reasons: Rust’s propensity for exposing possible errors, strings being a more
@@ -11243,8 +11243,8 @@ correctly. Be sure to check out the documentation for useful methods like
 string with another string.</p>
 <p>Let’s switch to something a bit less complex: hash maps!</p>
 <div class="chapter-break" id="mdbook-page-ch08-03-hash-maps" style="break-before: page; page-break-before: always;"></div>
-<h1 id="storing-keys-with-associated-values-in-hash-maps-1"><a href="#storing-keys-with-associated-values-in-hash-maps-1" class="header">Storing Keys with Associated Values in Hash Maps</a></h1>
-<h2 id="storing-keys-with-associated-values-in-hash-maps"><a class="header" href="#storing-keys-with-associated-values-in-hash-maps">Storing Keys with Associated Values in Hash Maps</a></h2>
+<h1 id="storing-keys-with-associated-values-in-hash-maps-1"><span id="storing-keys-with-associated-values-in-hash-maps"></span><a href="#storing-keys-with-associated-values-in-hash-maps-1" class="header">Storing Keys with Associated Values in Hash Maps</a></h1>
+
 <p>The last of our common collections is the hash map. The type <code>HashMap&lt;K, V&gt;</code>
 stores a mapping of keys of type <code>K</code> to values of type <code>V</code> using a <em>hashing
 function</em>, which determines how it places these keys and values into memory.
@@ -11520,8 +11520,8 @@ about returning <code>Result&lt;T, E&gt;</code> values. Additionally, we’ll ex
 considerations when deciding whether to try to recover from an error or to stop
 execution.</p>
 <div class="chapter-break" id="mdbook-page-ch09-01-unrecoverable-errors-with-panic" style="break-before: page; page-break-before: always;"></div>
-<h1 id="unrecoverable-errors-with-panic-1"><a href="#unrecoverable-errors-with-panic-1" class="header">Unrecoverable Errors with panic!</a></h1>
-<h2 id="unrecoverable-errors-with-panic"><a class="header" href="#unrecoverable-errors-with-panic">Unrecoverable Errors with <code>panic!</code></a></h2>
+<h1 id="unrecoverable-errors-with-panic-1"><span id="unrecoverable-errors-with-panic"></span><a href="#unrecoverable-errors-with-panic-1" class="header">Unrecoverable Errors with panic!</a></h1>
+
 <p>Sometimes bad things happen in your code, and there’s nothing you can do about
 it. In these cases, Rust has the <code>panic!</code> macro. There are two ways to cause a
 panic in practice: by taking an action that causes our code to panic (such as
@@ -11676,8 +11676,8 @@ handle error conditions in the <a href="#to-panic-or-not-to-panic">“To <code>p
 <code>panic!</code>”</a><!-- ignore --> section later in this
 chapter. Next, we’ll look at how to recover from an error using <code>Result</code>.</p>
 <div class="chapter-break" id="mdbook-page-ch09-02-recoverable-errors-with-result" style="break-before: page; page-break-before: always;"></div>
-<h1 id="recoverable-errors-with-result-1"><a href="#recoverable-errors-with-result-1" class="header">Recoverable Errors with Result</a></h1>
-<h2 id="recoverable-errors-with-result"><a class="header" href="#recoverable-errors-with-result">Recoverable Errors with <code>Result</code></a></h2>
+<h1 id="recoverable-errors-with-result-1"><span id="recoverable-errors-with-result"></span><a href="#recoverable-errors-with-result-1" class="header">Recoverable Errors with Result</a></h1>
+
 <p>Most errors aren’t serious enough to require the program to stop entirely.
 Sometimes when a function fails, it’s for a reason that you can easily interpret
 and respond to. For example, if you try to open a file and that operation fails
@@ -12237,8 +12237,8 @@ your own types.</p>
 let’s return to the topic of how to decide which is appropriate to use in which
 cases.</p>
 <div class="chapter-break" id="mdbook-page-ch09-03-to-panic-or-not-to-panic" style="break-before: page; page-break-before: always;"></div>
-<h1 id="to-panic-or-not-to-panic-1"><a href="#to-panic-or-not-to-panic-1" class="header">To panic! or Not to panic!</a></h1>
-<h2 id="to-panic-or-not-to-panic"><a class="header" href="#to-panic-or-not-to-panic">To <code>panic!</code> or Not to <code>panic!</code></a></h2>
+<h1 id="to-panic-or-not-to-panic-1"><span id="to-panic-or-not-to-panic"></span><a href="#to-panic-or-not-to-panic-1" class="header">To panic! or Not to panic!</a></h1>
+
 <p>So, how do you decide when you should call <code>panic!</code> and when you should return
 <code>Result</code>? When code panics, there’s no way to recover. You could call <code>panic!</code>
 for any error situation, whether there’s a possible way to recover or not, but
@@ -12650,8 +12650,8 @@ of specific values, generics allow code to operate on abstract types.</p>
 slice of <code>i32</code> values and one that finds the largest item in a slice of <code>char</code>
 values. How would we eliminate that duplication? Let’s find out!</p>
 <div class="chapter-break" id="mdbook-page-ch10-01-syntax" style="break-before: page; page-break-before: always;"></div>
-<h1 id="generic-data-types-1"><a href="#generic-data-types-1" class="header">Generic Data Types</a></h1>
-<h2 id="generic-data-types"><a class="header" href="#generic-data-types">Generic Data Types</a></h2>
+<h1 id="generic-data-types-1"><span id="generic-data-types"></span><a href="#generic-data-types-1" class="header">Generic Data Types</a></h1>
+
 <p>We use generics to create definitions for items like function signatures or
 structs, which we can then use with many different concrete data types. Let’s
 first look at how to define functions, structs, enums, and methods using
@@ -13064,10 +13064,10 @@ runs, it performs just as it would if we had duplicated each definition by
 hand. The process of monomorphization makes Rust’s generics extremely efficient
 at runtime.</p>
 <div class="chapter-break" id="mdbook-page-ch10-02-traits" style="break-before: page; page-break-before: always;"></div>
-<h1 id="defining-shared-behavior-with-traits-1"><a href="#defining-shared-behavior-with-traits-1" class="header">Defining Shared Behavior with Traits</a></h1>
+<h1 id="defining-shared-behavior-with-traits-1"><span id="defining-shared-behavior-with-traits"></span><a href="#defining-shared-behavior-with-traits-1" class="header">Defining Shared Behavior with Traits</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="traits-defining-shared-behavior"></a></p>
-<h2 id="defining-shared-behavior-with-traits"><a class="header" href="#defining-shared-behavior-with-traits">Defining Shared Behavior with Traits</a></h2>
+
 <p>A <em>trait</em> defines the functionality a particular type has and can share with
 other types. We can use traits to define shared behavior in an abstract way. We
 can use <em>trait bounds</em> to specify that a generic type can be any type that has
@@ -13626,8 +13626,8 @@ that checks for behavior at runtime, because we’ve already checked at compile
 time. Doing so improves performance without having to give up the flexibility
 of generics.</p>
 <div class="chapter-break" id="mdbook-page-ch10-03-lifetime-syntax" style="break-before: page; page-break-before: always;"></div>
-<h1 id="validating-references-with-lifetimes-1"><a href="#validating-references-with-lifetimes-1" class="header">Validating References with Lifetimes</a></h1>
-<h2 id="validating-references-with-lifetimes"><a class="header" href="#validating-references-with-lifetimes">Validating References with Lifetimes</a></h2>
+<h1 id="validating-references-with-lifetimes-1"><span id="validating-references-with-lifetimes"></span><a href="#validating-references-with-lifetimes-1" class="header">Validating References with Lifetimes</a></h1>
+
 <p>Lifetimes are another kind of generic that we’ve already been using. Rather
 than ensuring that a type has the behavior we want, lifetimes ensure that
 references are valid as long as we need them to be.</p>
@@ -14373,8 +14373,8 @@ available to you when writing your tests, the default behavior and options
 provided for running your tests, and how to organize tests into unit tests and
 integration tests.</p>
 <div class="chapter-break" id="mdbook-page-ch11-01-writing-tests" style="break-before: page; page-break-before: always;"></div>
-<h1 id="how-to-write-tests-1"><a href="#how-to-write-tests-1" class="header">How to Write Tests</a></h1>
-<h2 id="how-to-write-tests"><a class="header" href="#how-to-write-tests">How to Write Tests</a></h2>
+<h1 id="how-to-write-tests-1"><span id="how-to-write-tests"></span><a href="#how-to-write-tests-1" class="header">How to Write Tests</a></h1>
+
 <p><em>Tests</em> are Rust functions that verify that the non-test code is functioning in
 the expected manner. The bodies of test functions typically perform these three
 actions:</p>
@@ -15360,8 +15360,8 @@ question mark operator on the <code>Result&lt;T, E&gt;</code> value. Instead, us
 <p>Now that you know several ways to write tests, let’s look at what is happening
 when we run our tests and explore the different options we can use with <code>cargo test</code>.</p>
 <div class="chapter-break" id="mdbook-page-ch11-02-running-tests" style="break-before: page; page-break-before: always;"></div>
-<h1 id="controlling-how-tests-are-run-1"><a href="#controlling-how-tests-are-run-1" class="header">Controlling How Tests Are Run</a></h1>
-<h2 id="controlling-how-tests-are-run"><a class="header" href="#controlling-how-tests-are-run">Controlling How Tests Are Run</a></h2>
+<h1 id="controlling-how-tests-are-run-1"><span id="controlling-how-tests-are-run"></span><a href="#controlling-how-tests-are-run-1" class="header">Controlling How Tests Are Run</a></h1>
+
 <p>Just as <code>cargo run</code> compiles your code and then runs the resultant binary,
 <code>cargo test</code> compiles your code in test mode and runs the resultant test
 binary. The default behavior of the binary produced by <code>cargo test</code> is to run
@@ -15680,8 +15680,8 @@ the results of the <code>ignored</code> tests and you have time to wait for the 
 you can run <code>cargo test -- --ignored</code> instead. If you want to run all tests
 whether they’re ignored or not, you can run <code>cargo test -- --include-ignored</code>.</p>
 <div class="chapter-break" id="mdbook-page-ch11-03-test-organization" style="break-before: page; page-break-before: always;"></div>
-<h1 id="test-organization-1"><a href="#test-organization-1" class="header">Test Organization</a></h1>
-<h2 id="test-organization"><a class="header" href="#test-organization">Test Organization</a></h2>
+<h1 id="test-organization-1"><span id="test-organization"></span><a href="#test-organization-1" class="header">Test Organization</a></h1>
+
 <p>As mentioned at the start of the chapter, testing is a complex discipline, and
 different people use different terminology and organization. The Rust community
 thinks about tests in terms of two main categories: unit tests and integration
@@ -16015,8 +16015,8 @@ background knowledge you need to understand a real-world project such as
 <a href="#functional-language-features-iterators-and-closures">Chapter 13</a><!-- ignore --> and <a href="#object-oriented-programming-features">Chapter 18</a><!-- ignore --> will
 cover in detail.</p>
 <div class="chapter-break" id="mdbook-page-ch12-01-accepting-command-line-arguments" style="break-before: page; page-break-before: always;"></div>
-<h1 id="accepting-command-line-arguments-1"><a href="#accepting-command-line-arguments-1" class="header">Accepting Command Line Arguments</a></h1>
-<h2 id="accepting-command-line-arguments"><a class="header" href="#accepting-command-line-arguments">Accepting Command Line Arguments</a></h2>
+<h1 id="accepting-command-line-arguments-1"><span id="accepting-command-line-arguments"></span><a href="#accepting-command-line-arguments-1" class="header">Accepting Command Line Arguments</a></h1>
+
 <p>Let’s create a new project with, as always, <code>cargo new</code>. We’ll call our project
 <code>minigrep</code> to distinguish it from the <code>grep</code> tool that you might already have
 on your system:</p>
@@ -16150,8 +16150,8 @@ with certain potential erroneous situations, such as when the user provides no
 arguments; for now, we’ll ignore that situation and work on adding file-reading
 capabilities instead.</p>
 <div class="chapter-break" id="mdbook-page-ch12-02-reading-a-file" style="break-before: page; page-break-before: always;"></div>
-<h1 id="reading-a-file-1"><a href="#reading-a-file-1" class="header">Reading a File</a></h1>
-<h2 id="reading-a-file"><a class="header" href="#reading-a-file">Reading a File</a></h2>
+<h1 id="reading-a-file-1"><span id="reading-a-file"></span><a href="#reading-a-file-1" class="header">Reading a File</a></h1>
+
 <p>Now we’ll add functionality to read the file specified in the <code>file_path</code>
 argument. First, we need a sample file to test it with: We’ll use a file with a
 small amount of text over multiple lines with some repeated words. Listing 12-3
@@ -16235,8 +16235,8 @@ them cleanly. It’s a good practice to begin refactoring early on when
 developing a program because it’s much easier to refactor smaller amounts of
 code. We’ll do that next.</p>
 <div class="chapter-break" id="mdbook-page-ch12-03-improving-error-handling-and-modularity" style="break-before: page; page-break-before: always;"></div>
-<h1 id="refactoring-to-improve-modularity-and-error-handling-1"><a href="#refactoring-to-improve-modularity-and-error-handling-1" class="header">Refactoring to Improve Modularity and Error Handling</a></h1>
-<h2 id="refactoring-to-improve-modularity-and-error-handling"><a class="header" href="#refactoring-to-improve-modularity-and-error-handling">Refactoring to Improve Modularity and Error Handling</a></h2>
+<h1 id="refactoring-to-improve-modularity-and-error-handling-1"><span id="refactoring-to-improve-modularity-and-error-handling"></span><a href="#refactoring-to-improve-modularity-and-error-handling-1" class="header">Refactoring to Improve Modularity and Error Handling</a></h1>
+
 <p>To improve our program, we’ll fix four problems that have to do with the
 program’s structure and how it’s handling potential errors. First, our <code>main</code>
 function now performs two tasks: It parses arguments and reads files. As our
@@ -17367,8 +17367,8 @@ and output, lifetimes, testing, and command line parsing.</p>
 environment variables and how to print to standard error, both of which are
 useful when you’re writing command line programs.</p>
 <div class="chapter-break" id="mdbook-page-ch12-05-working-with-environment-variables" style="break-before: page; page-break-before: always;"></div>
-<h1 id="working-with-environment-variables-1"><a href="#working-with-environment-variables-1" class="header">Working with Environment Variables</a></h1>
-<h2 id="working-with-environment-variables"><a class="header" href="#working-with-environment-variables">Working with Environment Variables</a></h2>
+<h1 id="working-with-environment-variables-1"><span id="working-with-environment-variables"></span><a href="#working-with-environment-variables-1" class="header">Working with Environment Variables</a></h1>
+
 <p>We’ll improve the <code>minigrep</code> binary by adding an extra feature: an option for
 case-insensitive searching that the user can turn on via an environment
 variable. We could make this feature a command line option and require that
@@ -17819,10 +17819,10 @@ ignore case.</p>
 <p>The <code>std::env</code> module contains many more useful features for dealing with
 environment variables: Check out its documentation to see what is available.</p>
 <div class="chapter-break" id="mdbook-page-ch12-06-writing-to-stderr-instead-of-stdout" style="break-before: page; page-break-before: always;"></div>
-<h1 id="redirecting-errors-to-standard-error-1"><a href="#redirecting-errors-to-standard-error-1" class="header">Redirecting Errors to Standard Error</a></h1>
+<h1 id="redirecting-errors-to-standard-error-1"><span id="redirecting-errors-to-standard-error"></span><a href="#redirecting-errors-to-standard-error-1" class="header">Redirecting Errors to Standard Error</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="writing-error-messages-to-standard-error-instead-of-standard-output"></a></p>
-<h2 id="redirecting-errors-to-standard-error"><a class="header" href="#redirecting-errors-to-standard-error">Redirecting Errors to Standard Error</a></h2>
+
 <p>At the moment, we’re writing all of our output to the terminal using the
 <code>println!</code> macro. In most terminals, there are two kinds of output: <em>standard
 output</em> (<code>stdout</code>) for general information and <em>standard error</em> (<code>stderr</code>) for
@@ -17981,11 +17981,11 @@ enums, that are also influenced by the functional style. Because mastering
 closures and iterators is an important part of writing fast, idiomatic, Rust
 code, we’ll devote this entire chapter to them.</p>
 <div class="chapter-break" id="mdbook-page-ch13-01-closures" style="break-before: page; page-break-before: always;"></div>
-<h1 id="closures-1"><a href="#closures-1" class="header">Closures</a></h1>
+<h1 id="closures-1"><span id="closures"></span><a href="#closures-1" class="header">Closures</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="closures-anonymous-functions-that-can-capture-their-environment"></a>
 <a id="closures-anonymous-functions-that-capture-their-environment"></a></p>
-<h2 id="closures"><a class="header" href="#closures">Closures</a></h2>
+
 <p>Rust’s closures are anonymous functions you can save in a variable or pass as
 arguments to other functions. You can create the closure in one place and then
 call the closure elsewhere to evaluate it in a different context. Unlike
@@ -18563,8 +18563,8 @@ make use of closures. In the next section, we’ll discuss iterators. Many
 iterator methods take closure arguments, so keep these closure details in mind
 as we continue!</p>
 <div class="chapter-break" id="mdbook-page-ch13-02-iterators" style="break-before: page; page-break-before: always;"></div>
-<h1 id="processing-a-series-of-items-with-iterators-1"><a href="#processing-a-series-of-items-with-iterators-1" class="header">Processing a Series of Items with Iterators</a></h1>
-<h2 id="processing-a-series-of-items-with-iterators"><a class="header" href="#processing-a-series-of-items-with-iterators">Processing a Series of Items with Iterators</a></h2>
+<h1 id="processing-a-series-of-items-with-iterators-1"><span id="processing-a-series-of-items-with-iterators"></span><a href="#processing-a-series-of-items-with-iterators-1" class="header">Processing a Series of Items with Iterators</a></h1>
+
 <p>The iterator pattern allows you to perform some task on a sequence of items in
 turn. An iterator is responsible for the logic of iterating over each item and
 determining when the sequence has finished. When you use iterators, you don’t
@@ -18846,8 +18846,8 @@ adapted iterator into a vector that’s returned by the function.</p>
 <p>The test shows that when we call <code>shoes_in_size</code>, we get back only shoes that
 have the same size as the value we specified.</p>
 <div class="chapter-break" id="mdbook-page-ch13-03-improving-our-io-project" style="break-before: page; page-break-before: always;"></div>
-<h1 id="improving-our-io-project-1"><a href="#improving-our-io-project-1" class="header">Improving Our I/O Project</a></h1>
-<h2 id="improving-our-io-project"><a class="header" href="#improving-our-io-project">Improving Our I/O Project</a></h2>
+<h1 id="improving-our-io-project-1"><span id="improving-our-io-project"></span><a href="#improving-our-io-project-1" class="header">Improving Our I/O Project</a></h1>
+
 <p>With this new knowledge about iterators, we can improve the I/O project in
 Chapter 12 by using iterators to make places in the code clearer and more
 concise. Let’s look at how iterators can improve our implementation of the
@@ -19370,10 +19370,10 @@ filtering condition each element in the iterator must pass.</p>
 <p>But are the two implementations truly equivalent? The intuitive assumption
 might be that the lower-level loop will be faster. Let’s talk about performance.</p>
 <div class="chapter-break" id="mdbook-page-ch13-04-performance" style="break-before: page; page-break-before: always;"></div>
-<h1 id="performance-in-loops-vs-iterators-1"><a href="#performance-in-loops-vs-iterators-1" class="header">Performance in Loops vs. Iterators</a></h1>
+<h1 id="performance-in-loops-vs-iterators-1"><span id="performance-in-loops-vs-iterators"></span><a href="#performance-in-loops-vs-iterators-1" class="header">Performance in Loops vs. Iterators</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="comparing-performance-loops-vs-iterators"></a></p>
-<h2 id="performance-in-loops-vs-iterators"><a class="header" href="#performance-in-loops-vs-iterators">Performance in Loops vs. Iterators</a></h2>
+
 <p>To determine whether to use loops or iterators, you need to know which
 implementation is faster: the version of the <code>search</code> function with an explicit
 <code>for</code> loop or the version with iterators.</p>
@@ -19432,8 +19432,8 @@ its other, more advanced features to show you how to do the following:</p>
 <p>Cargo can do even more than the functionality we cover in this chapter, so for
 a full explanation of all its features, see <a href="https://doc.rust-lang.org/cargo/">its documentation</a>.</p>
 <div class="chapter-break" id="mdbook-page-ch14-01-release-profiles" style="break-before: page; page-break-before: always;"></div>
-<h1 id="customizing-builds-with-release-profiles-1"><a href="#customizing-builds-with-release-profiles-1" class="header">Customizing Builds with Release Profiles</a></h1>
-<h2 id="customizing-builds-with-release-profiles"><a class="header" href="#customizing-builds-with-release-profiles">Customizing Builds with Release Profiles</a></h2>
+<h1 id="customizing-builds-with-release-profiles-1"><span id="customizing-builds-with-release-profiles"></span><a href="#customizing-builds-with-release-profiles-1" class="header">Customizing Builds with Release Profiles</a></h1>
+
 <p>In Rust, <em>release profiles</em> are predefined, customizable profiles with
 different configurations that allow a programmer to have more control over
 various options for compiling code. Each profile is configured independently of
@@ -19489,8 +19489,8 @@ optimizations than the default, but not as many as in a release build.</p>
 <p>For the full list of configuration options and defaults for each profile, see
 <a href="https://doc.rust-lang.org/cargo/reference/profiles.html">Cargo’s documentation</a>.</p>
 <div class="chapter-break" id="mdbook-page-ch14-02-publishing-to-crates-io" style="break-before: page; page-break-before: always;"></div>
-<h1 id="publishing-a-crate-to-cratesio-1"><a href="#publishing-a-crate-to-cratesio-1" class="header">Publishing a Crate to Crates.io</a></h1>
-<h2 id="publishing-a-crate-to-cratesio"><a class="header" href="#publishing-a-crate-to-cratesio">Publishing a Crate to Crates.io</a></h2>
+<h1 id="publishing-a-crate-to-cratesio-1"><span id="publishing-a-crate-to-cratesio"></span><a href="#publishing-a-crate-to-cratesio-1" class="header">Publishing a Crate to Crates.io</a></h1>
+
 <p>We’ve used packages from <a href="https://crates.io/">crates.io</a><!-- ignore --> as
 dependencies of our project, but you can also share your code with other people
 by publishing your own packages. The crate registry at
@@ -19961,8 +19961,8 @@ to start depending on a version again:</p>
 <p>A yank <em>does not</em> delete any code. It cannot, for example, delete accidentally
 uploaded secrets. If that happens, you must reset those secrets immediately.</p>
 <div class="chapter-break" id="mdbook-page-ch14-03-cargo-workspaces" style="break-before: page; page-break-before: always;"></div>
-<h1 id="cargo-workspaces-1"><a href="#cargo-workspaces-1" class="header">Cargo Workspaces</a></h1>
-<h2 id="cargo-workspaces"><a class="header" href="#cargo-workspaces">Cargo Workspaces</a></h2>
+<h1 id="cargo-workspaces-1"><span id="cargo-workspaces"></span><a href="#cargo-workspaces-1" class="header">Cargo Workspaces</a></h1>
+
 <p>In Chapter 12, we built a package that included a binary crate and a library
 crate. As your project develops, you might find that the library crate
 continues to get bigger and you want to split your package further into
@@ -20286,10 +20286,10 @@ smaller, easier-to-understand components than one big blob of code.
 Furthermore, keeping the crates in a workspace can make coordination between
 crates easier if they are often changed at the same time.</p>
 <div class="chapter-break" id="mdbook-page-ch14-04-installing-binaries" style="break-before: page; page-break-before: always;"></div>
-<h1 id="installing-binaries-with-cargo-install-1"><a href="#installing-binaries-with-cargo-install-1" class="header">Installing Binaries with cargo install</a></h1>
+<h1 id="installing-binaries-with-cargo-install-1"><span id="installing-binaries-with-cargo-install"></span><a href="#installing-binaries-with-cargo-install-1" class="header">Installing Binaries with cargo install</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="installing-binaries-from-cratesio-with-cargo-install"></a></p>
-<h2 id="installing-binaries-with-cargo-install"><a class="header" href="#installing-binaries-with-cargo-install">Installing Binaries with <code>cargo install</code></a></h2>
+
 <p>The <code>cargo install</code> command allows you to install and use binary crates
 locally. This isn’t intended to replace system packages; it’s meant to be a
 convenient way for Rust developers to install tools that others have shared on
@@ -20327,8 +20327,8 @@ installed binary, which in the case of <code>ripgrep</code> is <code>rg</code>. 
 installation directory is in your <code>$PATH</code>, as mentioned previously, you can
 then run <code>rg --help</code> and start using a faster, Rustier tool for searching files!</p>
 <div class="chapter-break" id="mdbook-page-ch14-05-extending-cargo" style="break-before: page; page-break-before: always;"></div>
-<h1 id="extending-cargo-with-custom-commands-1"><a href="#extending-cargo-with-custom-commands-1" class="header">Extending Cargo with Custom Commands</a></h1>
-<h2 id="extending-cargo-with-custom-commands"><a class="header" href="#extending-cargo-with-custom-commands">Extending Cargo with Custom Commands</a></h2>
+<h1 id="extending-cargo-with-custom-commands-1"><span id="extending-cargo-with-custom-commands"></span><a href="#extending-cargo-with-custom-commands-1" class="header">Extending Cargo with Custom Commands</a></h1>
+
 <p>Cargo is designed so that you can extend it with new subcommands without having
 to modify it. If a binary in your <code>$PATH</code> is named <code>cargo-something</code>, you can
 run it as if it were a Cargo subcommand by running <code>cargo something</code>. Custom
@@ -20384,8 +20384,8 @@ type exposes an API for mutating an interior value. We’ll also discuss
 reference cycles: how they can leak memory and how to prevent them.</p>
 <p>Let’s dive in!</p>
 <div class="chapter-break" id="mdbook-page-ch15-01-box" style="break-before: page; page-break-before: always;"></div>
-<h1 id="using-boxt-to-point-to-data-on-the-heap-1"><a href="#using-boxt-to-point-to-data-on-the-heap-1" class="header">Using Box&lt;T&gt; to Point to Data on the Heap</a></h1>
-<h2 id="using-boxt-to-point-to-data-on-the-heap"><a class="header" href="#using-boxt-to-point-to-data-on-the-heap">Using <code>Box&lt;T&gt;</code> to Point to Data on the Heap</a></h2>
+<h1 id="using-boxt-to-point-to-data-on-the-heap-1"><span id="using-boxt-to-point-to-data-on-the-heap"></span><a href="#using-boxt-to-point-to-data-on-the-heap-1" class="header">Using Box&lt;T&gt; to Point to Data on the Heap</a></h1>
+
 <p>The most straightforward smart pointer is a box, whose type is written
 <code>Box&lt;T&gt;</code>. <em>Boxes</em> allow you to store data on the heap rather than the stack.
 What remains on the stack is the pointer to the heap data. Refer to Chapter 4
@@ -20634,11 +20634,11 @@ even more important to the functionality provided by the other smart pointer
 types we’ll discuss in the rest of this chapter. Let’s explore these two traits
 in more detail.</p>
 <div class="chapter-break" id="mdbook-page-ch15-02-deref" style="break-before: page; page-break-before: always;"></div>
-<h1 id="treating-smart-pointers-like-regular-references-1"><a href="#treating-smart-pointers-like-regular-references-1" class="header">Treating Smart Pointers Like Regular References</a></h1>
+<h1 id="treating-smart-pointers-like-regular-references-1"><span id="treating-smart-pointers-like-regular-references"></span><a href="#treating-smart-pointers-like-regular-references-1" class="header">Treating Smart Pointers Like Regular References</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="treating-smart-pointers-like-regular-references-with-the-deref-trait"></a>
 <a id="treating-smart-pointers-like-regular-references-with-deref"></a></p>
-<h2 id="treating-smart-pointers-like-regular-references"><a class="header" href="#treating-smart-pointers-like-regular-references">Treating Smart Pointers Like Regular References</a></h2>
+
 <p>Implementing the <code>Deref</code> trait allows you to customize the behavior of the
 <em>dereference operator</em> <code>*</code> (not to be confused with the multiplication or glob
 operator). By implementing <code>Deref</code> in such a way that a smart pointer can be
@@ -21008,8 +21008,8 @@ the borrowing rules don’t guarantee that. Therefore, Rust can’t make the
 assumption that converting an immutable reference to a mutable reference is
 possible.</p>
 <div class="chapter-break" id="mdbook-page-ch15-03-drop" style="break-before: page; page-break-before: always;"></div>
-<h1 id="running-code-on-cleanup-with-the-drop-trait-1"><a href="#running-code-on-cleanup-with-the-drop-trait-1" class="header">Running Code on Cleanup with the Drop Trait</a></h1>
-<h2 id="running-code-on-cleanup-with-the-drop-trait"><a class="header" href="#running-code-on-cleanup-with-the-drop-trait">Running Code on Cleanup with the <code>Drop</code> Trait</a></h2>
+<h1 id="running-code-on-cleanup-with-the-drop-trait-1"><span id="running-code-on-cleanup-with-the-drop-trait"></span><a href="#running-code-on-cleanup-with-the-drop-trait-1" class="header">Running Code on Cleanup with the Drop Trait</a></h1>
+
 <p>The second trait important to the smart pointer pattern is <code>Drop</code>, which lets
 you customize what happens when a value is about to go out of scope. You can
 provide an implementation for the <code>Drop</code> trait on any type, and that code can
@@ -21402,8 +21402,8 @@ section, we’ll discuss the interior mutability pattern and the <code>RefCell&l
 type that you can use in conjunction with an <code>Rc&lt;T&gt;</code> to work with this
 immutability restriction.</p>
 <div class="chapter-break" id="mdbook-page-ch15-05-interior-mutability" style="break-before: page; page-break-before: always;"></div>
-<h1 id="refcellt-and-the-interior-mutability-pattern-1"><a href="#refcellt-and-the-interior-mutability-pattern-1" class="header">RefCell&lt;T&gt; and the Interior Mutability Pattern</a></h1>
-<h2 id="refcellt-and-the-interior-mutability-pattern"><a class="header" href="#refcellt-and-the-interior-mutability-pattern"><code>RefCell&lt;T&gt;</code> and the Interior Mutability Pattern</a></h2>
+<h1 id="refcellt-and-the-interior-mutability-pattern-1"><span id="refcellt-and-the-interior-mutability-pattern"></span><a href="#refcellt-and-the-interior-mutability-pattern-1" class="header">RefCell&lt;T&gt; and the Interior Mutability Pattern</a></h1>
+
 <p><em>Interior mutability</em> is a design pattern in Rust that allows you to mutate
 data even when there are immutable references to that data; normally, this
 action is disallowed by the borrowing rules. To mutate data, the pattern uses
@@ -22020,8 +22020,8 @@ structures. Note that <code>RefCell&lt;T&gt;</code> does not work for multithrea
 <code>Mutex&lt;T&gt;</code> is the thread-safe version of <code>RefCell&lt;T&gt;</code>, and we’ll discuss
 <code>Mutex&lt;T&gt;</code> in Chapter 16.</p>
 <div class="chapter-break" id="mdbook-page-ch15-06-reference-cycles" style="break-before: page; page-break-before: always;"></div>
-<h1 id="reference-cycles-can-leak-memory-1"><a href="#reference-cycles-can-leak-memory-1" class="header">Reference Cycles Can Leak Memory</a></h1>
-<h2 id="reference-cycles-can-leak-memory"><a class="header" href="#reference-cycles-can-leak-memory">Reference Cycles Can Leak Memory</a></h2>
+<h1 id="reference-cycles-can-leak-memory-1"><span id="reference-cycles-can-leak-memory"></span><a href="#reference-cycles-can-leak-memory-1" class="header">Reference Cycles Can Leak Memory</a></h1>
+
 <p>Rust’s memory safety guarantees make it difficult, but not impossible, to
 accidentally create memory that is never cleaned up (known as a <em>memory leak</em>).
 Preventing memory leaks entirely is not one of Rust’s guarantees, meaning
@@ -22527,8 +22527,8 @@ of data</li>
 user-defined types as well as types provided by the standard library</li>
 </ul>
 <div class="chapter-break" id="mdbook-page-ch16-01-threads" style="break-before: page; page-break-before: always;"></div>
-<h1 id="using-threads-to-run-code-simultaneously-1"><a href="#using-threads-to-run-code-simultaneously-1" class="header">Using Threads to Run Code Simultaneously</a></h1>
-<h2 id="using-threads-to-run-code-simultaneously"><a class="header" href="#using-threads-to-run-code-simultaneously">Using Threads to Run Code Simultaneously</a></h2>
+<h1 id="using-threads-to-run-code-simultaneously-1"><span id="using-threads-to-run-code-simultaneously"></span><a href="#using-threads-to-run-code-simultaneously-1" class="header">Using Threads to Run Code Simultaneously</a></h1>
+
 <p>In most current operating systems, an executed program’s code is run in a
 <em>process</em>, and the operating system will manage multiple processes at once.
 Within a program, you can also have independent parts that run simultaneously.
@@ -22875,10 +22875,10 @@ ownership rules.</p>
 <p>Now that we’ve covered what threads are and the methods supplied by the thread
 API, let’s look at some situations in which we can use threads.</p>
 <div class="chapter-break" id="mdbook-page-ch16-02-message-passing" style="break-before: page; page-break-before: always;"></div>
-<h1 id="transfer-data-between-threads-with-message-passing-1"><a href="#transfer-data-between-threads-with-message-passing-1" class="header">Transfer Data Between Threads with Message Passing</a></h1>
+<h1 id="transfer-data-between-threads-with-message-passing-1"><span id="transfer-data-between-threads-with-message-passing"></span><a href="#transfer-data-between-threads-with-message-passing-1" class="header">Transfer Data Between Threads with Message Passing</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="using-message-passing-to-transfer-data-between-threads"></a></p>
-<h2 id="transfer-data-between-threads-with-message-passing"><a class="header" href="#transfer-data-between-threads-with-message-passing">Transfer Data Between Threads with Message Passing</a></h2>
+
 <p>One increasingly popular approach to ensuring safe concurrency is message
 passing, where threads or actors communicate by sending each other messages
 containing data. Here’s the idea in a slogan from <a href="https://golang.org/doc/effective_go.html#concurrency">the Go language documentation</a>:
@@ -23194,8 +23194,8 @@ will be more nondeterministic and create different output each time.</p>
 <p>Now that we’ve looked at how channels work, let’s look at a different method of
 concurrency.</p>
 <div class="chapter-break" id="mdbook-page-ch16-03-shared-state" style="break-before: page; page-break-before: always;"></div>
-<h1 id="shared-state-concurrency-1"><a href="#shared-state-concurrency-1" class="header">Shared-State Concurrency</a></h1>
-<h2 id="shared-state-concurrency"><a class="header" href="#shared-state-concurrency">Shared-State Concurrency</a></h2>
+<h1 id="shared-state-concurrency-1"><span id="shared-state-concurrency"></span><a href="#shared-state-concurrency-1" class="header">Shared-State Concurrency</a></h1>
+
 <p>Message passing is a fine way to handle concurrency, but it’s not the only way.
 Another method would be for multiple threads to access the same shared data.
 Consider this part of the slogan from the Go language documentation again: “Do
@@ -23508,11 +23508,11 @@ useful information.</p>
 <p>We’ll round out this chapter by talking about the <code>Send</code> and <code>Sync</code> traits and
 how we can use them with custom types.</p>
 <div class="chapter-break" id="mdbook-page-ch16-04-extensible-concurrency-sync-and-send" style="break-before: page; page-break-before: always;"></div>
-<h1 id="extensible-concurrency-with-send-and-sync-1"><a href="#extensible-concurrency-with-send-and-sync-1" class="header">Extensible Concurrency with Send and Sync</a></h1>
+<h1 id="extensible-concurrency-with-send-and-sync-1"><span id="extensible-concurrency-with-send-and-sync"></span><a href="#extensible-concurrency-with-send-and-sync-1" class="header">Extensible Concurrency with Send and Sync</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="extensible-concurrency-with-the-sync-and-send-traits"></a>
 <a id="extensible-concurrency-with-the-send-and-sync-traits"></a></p>
-<h2 id="extensible-concurrency-with-send-and-sync"><a class="header" href="#extensible-concurrency-with-send-and-sync">Extensible Concurrency with <code>Send</code> and <code>Sync</code></a></h2>
+
 <p>Interestingly, almost every concurrency feature we’ve talked about so far in
 this chapter has been part of the standard library, not the language. Your
 options for handling concurrency are not limited to the language or the
@@ -23722,8 +23722,8 @@ async runtimes shortly), that concurrency may also use parallelism under the
 hood.</p>
 <p>Now, let’s dive into how async programming in Rust actually works.</p>
 <div class="chapter-break" id="mdbook-page-ch17-01-futures-and-syntax" style="break-before: page; page-break-before: always;"></div>
-<h1 id="futures-and-the-async-syntax-1"><a href="#futures-and-the-async-syntax-1" class="header">Futures and the Async Syntax</a></h1>
-<h2 id="futures-and-the-async-syntax"><a class="header" href="#futures-and-the-async-syntax">Futures and the Async Syntax</a></h2>
+<h1 id="futures-and-the-async-syntax-1"><span id="futures-and-the-async-syntax"></span><a href="#futures-and-the-async-syntax-1" class="header">Futures and the Async Syntax</a></h1>
+
 <p>The key elements of asynchronous programming in Rust are <em>futures</em> and Rust’s
 <code>async</code> and <code>await</code> keywords.</p>
 <p>A <em>future</em> is a value that may not be ready now but will become ready at some
@@ -24152,10 +24152,10 @@ importantly, you’ve learned the basics of working with futures, so now we can
 dig deeper into what we can do with async.</p>
 <!-- TODO: map source link version to version of Rust? -->
 <div class="chapter-break" id="mdbook-page-ch17-02-concurrency-with-async" style="break-before: page; page-break-before: always;"></div>
-<h1 id="applying-concurrency-with-async-1"><a href="#applying-concurrency-with-async-1" class="header">Applying Concurrency with Async</a></h1>
+<h1 id="applying-concurrency-with-async-1"><span id="applying-concurrency-with-async"></span><a href="#applying-concurrency-with-async-1" class="header">Applying Concurrency with Async</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="concurrency-with-async"></a></p>
-<h2 id="applying-concurrency-with-async"><a class="header" href="#applying-concurrency-with-async">Applying Concurrency with Async</a></h2>
+
 <p>In this section, we’ll apply async to some of the same concurrency challenges
 we tackled with threads in Chapter 16. Because we already talked about a lot of
 the key ideas there, in this section we’ll focus on what’s different between
@@ -25071,10 +25071,10 @@ macro to control how the outermost futures are executed.</p>
 Up next, we’ll look at how we can work with multiple futures in a sequence over
 time with <em>streams</em>.</p>
 <div class="chapter-break" id="mdbook-page-ch17-04-streams" style="break-before: page; page-break-before: always;"></div>
-<h1 id="streams-futures-in-sequence-1"><a href="#streams-futures-in-sequence-1" class="header">Streams: Futures in Sequence</a></h1>
+<h1 id="streams-futures-in-sequence-1"><span id="streams-futures-in-sequence"></span><a href="#streams-futures-in-sequence-1" class="header">Streams: Futures in Sequence</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="streams"></a></p>
-<h2 id="streams-futures-in-sequence"><a class="header" href="#streams-futures-in-sequence">Streams: Futures in Sequence</a></h2>
+
 <p>Recall how we used the receiver for our async channel earlier in this chapter
 in the <a href="#message-passing">“Message Passing”</a><!-- ignore --> section. The async
 <code>recv</code> method produces a sequence of items over time. This is an instance of a
@@ -25189,10 +25189,10 @@ fn main() {
 more, now that we have <code>StreamExt</code> in scope, we can use all of its utility
 methods, just as with iterators.</p>
 <div class="chapter-break" id="mdbook-page-ch17-05-traits-for-async" style="break-before: page; page-break-before: always;"></div>
-<h1 id="a-closer-look-at-the-traits-for-async-1"><a href="#a-closer-look-at-the-traits-for-async-1" class="header">A Closer Look at the Traits for Async</a></h1>
+<h1 id="a-closer-look-at-the-traits-for-async-1"><span id="a-closer-look-at-the-traits-for-async"></span><a href="#a-closer-look-at-the-traits-for-async-1" class="header">A Closer Look at the Traits for Async</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="digging-into-the-traits-for-async"></a></p>
-<h2 id="a-closer-look-at-the-traits-for-async"><a class="header" href="#a-closer-look-at-the-traits-for-async">A Closer Look at the Traits for Async</a></h2>
+
 <p>Throughout the chapter, we’ve used the <code>Future</code>, <code>Stream</code>, and <code>StreamExt</code>
 traits in various ways. So far, though, we’ve avoided getting too far into the
 details of how they work or how they fit together, which is fine most of the
@@ -25865,8 +25865,8 @@ translate to idiomatic Rust. We’ll then show you how to implement an
 object-oriented design pattern in Rust and discuss the trade-offs of doing so
 versus implementing a solution using some of Rust’s strengths instead.</p>
 <div class="chapter-break" id="mdbook-page-ch18-01-what-is-oo" style="break-before: page; page-break-before: always;"></div>
-<h1 id="characteristics-of-object-oriented-languages-1"><a href="#characteristics-of-object-oriented-languages-1" class="header">Characteristics of Object-Oriented Languages</a></h1>
-<h2 id="characteristics-of-object-oriented-languages"><a class="header" href="#characteristics-of-object-oriented-languages">Characteristics of Object-Oriented Languages</a></h2>
+<h1 id="characteristics-of-object-oriented-languages-1"><span id="characteristics-of-object-oriented-languages"></span><a href="#characteristics-of-object-oriented-languages-1" class="header">Characteristics of Object-Oriented Languages</a></h1>
+
 <p>There is no consensus in the programming community about what features a
 language must have to be considered object oriented. Rust is influenced by many
 programming paradigms, including OOP; for example, we explored the features
@@ -26023,10 +26023,10 @@ of a program’s design.</p>
 instead of inheritance to achieve polymorphism at runtime. Let’s look at how
 trait objects work.</p>
 <div class="chapter-break" id="mdbook-page-ch18-02-trait-objects" style="break-before: page; page-break-before: always;"></div>
-<h1 id="using-trait-objects-to-abstract-over-shared-behavior-1"><a href="#using-trait-objects-to-abstract-over-shared-behavior-1" class="header">Using Trait Objects to Abstract over Shared Behavior</a></h1>
+<h1 id="using-trait-objects-to-abstract-over-shared-behavior-1"><span id="using-trait-objects-to-abstract-over-shared-behavior"></span><a href="#using-trait-objects-to-abstract-over-shared-behavior-1" class="header">Using Trait Objects to Abstract over Shared Behavior</a></h1>
 <!-- Old headings. Do not remove or links may break. -->
 <p><a id="using-trait-objects-that-allow-for-values-of-different-types"></a></p>
-<h2 id="using-trait-objects-to-abstract-over-shared-behavior"><a class="header" href="#using-trait-objects-to-abstract-over-shared-behavior">Using Trait Objects to Abstract over Shared Behavior</a></h2>
+
 <p>In Chapter 8, we mentioned that one limitation of vectors is that they can
 store elements of only one type. We created a workaround in Listing 8-9 where
 we defined a <code>SpreadsheetCell</code> enum that had variants to hold integers, floats,
@@ -26359,8 +26359,8 @@ rules are beyond the scope of this discussion, but you can read more about them
 flexibility in the code that we wrote in Listing 18-5 and were able to support
 in Listing 18-9, so it’s a trade-off to consider.</p>
 <div class="chapter-break" id="mdbook-page-ch18-03-oo-design-patterns" style="break-before: page; page-break-before: always;"></div>
-<h1 id="implementing-an-object-oriented-design-pattern-1"><a href="#implementing-an-object-oriented-design-pattern-1" class="header">Implementing an Object-Oriented Design Pattern</a></h1>
-<h2 id="implementing-an-object-oriented-design-pattern"><a class="header" href="#implementing-an-object-oriented-design-pattern">Implementing an Object-Oriented Design Pattern</a></h2>
+<h1 id="implementing-an-object-oriented-design-pattern-1"><span id="implementing-an-object-oriented-design-pattern"></span><a href="#implementing-an-object-oriented-design-pattern-1" class="header">Implementing an Object-Oriented Design Pattern</a></h1>
+
 <p>The <em>state pattern</em> is an object-oriented design pattern. The crux of the
 pattern is that we define a set of states a value can have internally. The
 states are represented by a set of <em>state objects</em>, and the value’s behavior
@@ -27267,8 +27267,8 @@ patterns, and the different kinds of pattern syntax that you might see. By the
 end of the chapter, you’ll know how to use patterns to express many concepts in
 a clear way.</p>
 <div class="chapter-break" id="mdbook-page-ch19-01-all-the-places-for-patterns" style="break-before: page; page-break-before: always;"></div>
-<h1 id="all-the-places-patterns-can-be-used-1"><a href="#all-the-places-patterns-can-be-used-1" class="header">All the Places Patterns Can Be Used</a></h1>
-<h2 id="all-the-places-patterns-can-be-used"><a class="header" href="#all-the-places-patterns-can-be-used">All the Places Patterns Can Be Used</a></h2>
+<h1 id="all-the-places-patterns-can-be-used-1"><span id="all-the-places-patterns-can-be-used"></span><a href="#all-the-places-patterns-can-be-used-1" class="header">All the Places Patterns Can Be Used</a></h1>
+
 <p>Patterns pop up in a number of places in Rust, and you’ve been using them a lot
 without realizing it! This section discusses all the places where patterns are
 valid.</p>
@@ -27521,8 +27521,8 @@ work the same in every place we can use them. In some places, the patterns must
 be irrefutable; in other circumstances, they can be refutable. We’ll discuss
 these two concepts next.</p>
 <div class="chapter-break" id="mdbook-page-ch19-02-refutability" style="break-before: page; page-break-before: always;"></div>
-<h1 id="refutability-whether-a-pattern-might-fail-to-match-1"><a href="#refutability-whether-a-pattern-might-fail-to-match-1" class="header">Refutability: Whether a Pattern Might Fail to Match</a></h1>
-<h2 id="refutability-whether-a-pattern-might-fail-to-match"><a class="header" href="#refutability-whether-a-pattern-might-fail-to-match">Refutability: Whether a Pattern Might Fail to Match</a></h2>
+<h1 id="refutability-whether-a-pattern-might-fail-to-match-1"><span id="refutability-whether-a-pattern-might-fail-to-match"></span><a href="#refutability-whether-a-pattern-might-fail-to-match-1" class="header">Refutability: Whether a Pattern Might Fail to Match</a></h1>
+
 <p>Patterns come in two forms: refutable and irrefutable. Patterns that will match
 for any possible value passed are <em>irrefutable</em>. An example would be <code>x</code> in the
 statement <code>let x = 5;</code> because <code>x</code> matches anything and therefore cannot fail
@@ -27632,8 +27632,8 @@ this syntax isn’t particularly useful and could be replaced with a simpler
 and irrefutable patterns, let’s cover all the syntax we can use to create
 patterns.</p>
 <div class="chapter-break" id="mdbook-page-ch19-03-pattern-syntax" style="break-before: page; page-break-before: always;"></div>
-<h1 id="pattern-syntax-1"><a href="#pattern-syntax-1" class="header">Pattern Syntax</a></h1>
-<h2 id="pattern-syntax"><a class="header" href="#pattern-syntax">Pattern Syntax</a></h2>
+<h1 id="pattern-syntax-1"><span id="pattern-syntax"></span><a href="#pattern-syntax-1" class="header">Pattern Syntax</a></h1>
+
 <p>In this section, we gather all the syntax that is valid in patterns and discuss
 why and when you might want to use each one.</p>
 <h3 id="matching-literals"><a class="header" href="#matching-literals">Matching Literals</a></h3>
@@ -28353,8 +28353,8 @@ and dynamically sized types</li>
 </ul>
 <p>It’s a panoply of Rust features with something for everyone! Let’s dive in!</p>
 <div class="chapter-break" id="mdbook-page-ch20-01-unsafe-rust" style="break-before: page; page-break-before: always;"></div>
-<h1 id="unsafe-rust-1"><a href="#unsafe-rust-1" class="header">Unsafe Rust</a></h1>
-<h2 id="unsafe-rust"><a class="header" href="#unsafe-rust">Unsafe Rust</a></h2>
+<h1 id="unsafe-rust-1"><span id="unsafe-rust"></span><a href="#unsafe-rust-1" class="header">Unsafe Rust</a></h1>
+
 <p>All the code we’ve discussed so far has had Rust’s memory safety guarantees
 enforced at compile time. However, Rust has a second language hidden inside it
 that doesn’t enforce these memory safety guarantees: It’s called <em>unsafe Rust</em>
@@ -28948,8 +28948,8 @@ you have written upholds Rust’s rules.</p>
 <p>For a much deeper exploration of how to work effectively with unsafe Rust, read
 Rust’s official guide for <code>unsafe</code>, <a href="https://doc.rust-lang.org/nomicon/">The Rustonomicon</a>.</p>
 <div class="chapter-break" id="mdbook-page-ch20-02-advanced-traits" style="break-before: page; page-break-before: always;"></div>
-<h1 id="advanced-traits-1"><a href="#advanced-traits-1" class="header">Advanced Traits</a></h1>
-<h2 id="advanced-traits"><a class="header" href="#advanced-traits">Advanced Traits</a></h2>
+<h1 id="advanced-traits-1"><span id="advanced-traits"></span><a href="#advanced-traits-1" class="header">Advanced Traits</a></h1>
+
 <p>We first covered traits in the <a href="#defining-shared-behavior-with-traits-1">“Defining Shared Behavior with
 Traits”</a><!-- ignore --> section in Chapter 10, but we didn’t discuss
 the more advanced details. Now that you know more about Rust, we can get into
@@ -29661,8 +29661,8 @@ behavior—we would have to implement just the methods we do want manually.</p>
 <p>This newtype pattern is also useful even when traits are not involved. Let’s
 switch focus and look at some advanced ways to interact with Rust’s type system.</p>
 <div class="chapter-break" id="mdbook-page-ch20-03-advanced-types" style="break-before: page; page-break-before: always;"></div>
-<h1 id="advanced-types-1"><a href="#advanced-types-1" class="header">Advanced Types</a></h1>
-<h2 id="advanced-types"><a class="header" href="#advanced-types">Advanced Types</a></h2>
+<h1 id="advanced-types-1"><span id="advanced-types"></span><a href="#advanced-types-1" class="header">Advanced Types</a></h1>
+
 <p>The Rust type system has some features that we’ve so far mentioned but haven’t
 yet discussed. We’ll start by discussing newtypes in general as we examine why
 they are useful as types. Then, we’ll move on to type aliases, a feature
@@ -30006,8 +30006,8 @@ Because the type might not be <code>Sized</code>, we need to use it behind some 
 pointer. In this case, we’ve chosen a reference.</p>
 <p>Next, we’ll talk about functions and closures!</p>
 <div class="chapter-break" id="mdbook-page-ch20-04-advanced-functions-and-closures" style="break-before: page; page-break-before: always;"></div>
-<h1 id="advanced-functions-and-closures-1"><a href="#advanced-functions-and-closures-1" class="header">Advanced Functions and Closures</a></h1>
-<h2 id="advanced-functions-and-closures"><a class="header" href="#advanced-functions-and-closures">Advanced Functions and Closures</a></h2>
+<h1 id="advanced-functions-and-closures-1"><span id="advanced-functions-and-closures"></span><a href="#advanced-functions-and-closures-1" class="header">Advanced Functions and Closures</a></h1>
+
 <p>This section explores some advanced features related to functions and closures,
 including function pointers and returning closures.</p>
 <h3 id="function-pointers"><a class="header" href="#function-pointers">Function Pointers</a></h3>
@@ -30209,8 +30209,8 @@ section <a href="#using-trait-objects-to-abstract-over-shared-behavior-1">“Usi
 Behavior”</a><!-- ignore --> in Chapter 18.</p>
 <p>Next, let’s look at macros!</p>
 <div class="chapter-break" id="mdbook-page-ch20-05-macros" style="break-before: page; page-break-before: always;"></div>
-<h1 id="macros-1"><a href="#macros-1" class="header">Macros</a></h1>
-<h2 id="macros"><a class="header" href="#macros">Macros</a></h2>
+<h1 id="macros-1"><span id="macros"></span><a href="#macros-1" class="header">Macros</a></h1>
+
 <p>We’ve used macros like <code>println!</code> throughout this book, but we haven’t fully
 explored what a macro is and how it works. The term <em>macro</em> refers to a family
 of features in Rust—declarative macros with <code>macro_rules!</code> and three kinds of
@@ -30722,8 +30722,8 @@ Chapter 17, many async runtimes use thread pools for managing their work.</p>
 you can learn the general ideas and techniques behind the crates you might use
 in the future.</p>
 <div class="chapter-break" id="mdbook-page-ch21-01-single-threaded" style="break-before: page; page-break-before: always;"></div>
-<h1 id="building-a-single-threaded-web-server-1"><a href="#building-a-single-threaded-web-server-1" class="header">Building a Single-Threaded Web Server</a></h1>
-<h2 id="building-a-single-threaded-web-server"><a class="header" href="#building-a-single-threaded-web-server">Building a Single-Threaded Web Server</a></h2>
+<h1 id="building-a-single-threaded-web-server-1"><span id="building-a-single-threaded-web-server"></span><a href="#building-a-single-threaded-web-server-1" class="header">Building a Single-Threaded Web Server</a></h1>
+
 <p>We’ll start by getting a single-threaded web server working. Before we begin,
 let’s look at a quick overview of the protocols involved in building web
 servers. The details of these protocols are beyond the scope of this book, but
@@ -32565,8 +32565,8 @@ sign are immediately dropped when the <code>let</code> statement ends. However, 
 the associated block. In Listing 21-21, the lock remains held for the duration
 of the call to <code>job()</code>, meaning other <code>Worker</code> instances cannot receive jobs.</p>
 <div class="chapter-break" id="mdbook-page-ch21-03-graceful-shutdown-and-cleanup" style="break-before: page; page-break-before: always;"></div>
-<h1 id="graceful-shutdown-and-cleanup-1"><a href="#graceful-shutdown-and-cleanup-1" class="header">Graceful Shutdown and Cleanup</a></h1>
-<h2 id="graceful-shutdown-and-cleanup"><a class="header" href="#graceful-shutdown-and-cleanup">Graceful Shutdown and Cleanup</a></h2>
+<h1 id="graceful-shutdown-and-cleanup-1"><span id="graceful-shutdown-and-cleanup"></span><a href="#graceful-shutdown-and-cleanup-1" class="header">Graceful Shutdown and Cleanup</a></h1>
+
 <p>The code in Listing 21-20 is responding to requests asynchronously through the
 use of a thread pool, as we intended. We get some warnings about the <code>workers</code>,
 <code>id</code>, and <code>thread</code> fields that we’re not using in a direct way that reminds us
