@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Java Architect's Codex — Unabridged Principal Engineer Edition (Java 25 &amp; Spring Boot 4.2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-surface: #111827;
+      --bg-elevated: #172033;
+      --bg-code: #080c14;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-indigo: #818cf8;
+      --prose-size: 1.02rem;
+    }
+
+    html.light {
+      --bg-base: #faf8f5;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f3efe8;
+      --bg-code: #0f172a;
+      --border-subtle: #e5dfd5;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+    }
+
+    html.font-lg { --prose-size: 1.14rem; }
+    html.font-sm { --prose-size: 0.93rem; }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.75;
+      margin: 0;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-serif-display {
+      font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+    }
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+    }
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+    .border-sub { border-color: var(--border-subtle); }
+
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-amber), var(--accent-emerald));
+      width: 0%;
+      z-index: 70;
+      transition: width 0.08s linear;
+    }
+
+    /* Editorial Prose */
+    .prose-codex { font-size: var(--prose-size); }
+    .prose-codex h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 1.1rem;
+      color: var(--text-primary);
+    }
+    .prose-codex h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 3rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      scroll-margin-top: 5rem;
+    }
+    .prose-codex h3 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-top: 2rem;
+      margin-bottom: 0.7rem;
+      color: var(--text-primary);
+      scroll-margin-top: 5rem;
+    }
+    .prose-codex p {
+      color: var(--text-secondary);
+      margin-bottom: 1.15rem;
+    }
+    .prose-codex ul, .prose-codex ol {
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+      padding-left: 1.5rem;
+    }
+    .prose-codex ul { list-style-type: disc; }
+    .prose-codex ol { list-style-type: decimal; }
+    .prose-codex li { margin-bottom: 0.5rem; }
+    .prose-codex li strong { color: var(--text-primary); }
+    .prose-codex :not(pre) > code {
+      background-color: rgba(56, 189, 248, 0.12);
+      color: #38bdf8;
+      padding: 0.14rem 0.4rem;
+      border-radius: 0.35rem;
+      font-size: 0.86em;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    html.light .prose-codex :not(pre) > code {
+      background-color: rgba(2, 132, 199, 0.1);
+      color: #0369a1;
+      border-color: rgba(2, 132, 199, 0.25);
+    }
+
+    /* Math / Formula Block */
+    .formula-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(245, 158, 11, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    /* Callout Cards */
+    .callout {
+      border-radius: 0.8rem;
+      padding: 1.2rem 1.35rem;
+      margin: 1.6rem 0;
+      border-left-width: 4px;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .callout-guru { border-left-color: var(--accent-amber); }
+    .callout-war { border-left-color: #a855f7; }
+    .callout-wire { border-left-color: var(--accent-cyan); }
+    .callout-pitfall { border-left-color: var(--accent-rose); }
+    .callout-verdict { border-left-color: var(--accent-emerald); }
+    .callout-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Collapsible Deep-Dive Drawers */
+    details.deep-dive {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      margin: 1.5rem 0;
+      overflow: hidden;
+    }
+    details.deep-dive summary {
+      cursor: pointer;
+      padding: 0.95rem 1.25rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      background-color: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+      user-select: none;
+    }
+    details.deep-dive summary::-webkit-details-marker { display: none; }
+    details.deep-dive summary::after {
+      content: 'EXPAND DEEP-DIVE +';
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+    details.deep-dive[open] summary::after {
+      content: 'COLLAPSE −';
+      color: var(--accent-amber);
+    }
+    details.deep-dive .dd-body {
+      padding: 1.2rem 1.3rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.94rem;
+    }
+
+    /* Code Windows */
+    .code-wrapper {
+      background-color: var(--bg-code);
+      border: 1px solid #1e293b;
+      border-radius: 0.85rem;
+      margin: 1.75rem 0;
+      overflow: hidden;
+      box-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.45);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.55rem 0.9rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .code-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+    .code-tab-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.34rem 0.72rem;
+      border-radius: 0.42rem;
+      color: #94a3b8;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .code-tab-btn:hover { color: #f8fafc; background: rgba(255,255,255,0.06); }
+    .code-tab-btn.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.13);
+      border-color: rgba(56, 189, 248, 0.38);
+    }
+    .copy-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 0.32rem 0.7rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { color: #fff; border-color: #38bdf8; }
+    .code-panel {
+      display: none;
+      margin: 0;
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.62;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+    .code-panel.active { display: block; }
+
+    /* Syntax Tokens */
+    .tok-kw { color: #c084fc; font-weight: 500; }
+    .tok-ann { color: #f59e0b; }
+    .tok-str { color: #34d399; }
+    .tok-com { color: #64748b; font-style: italic; }
+    .tok-typ { color: #38bdf8; }
+    .tok-num { color: #fb7185; }
+    .tok-key { color: #7dd3fc; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.8rem;
+      background-color: var(--bg-surface);
+    }
+    table.codex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      text-align: left;
+    }
+    table.codex-table th {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+    table.codex-table td {
+      padding: 0.78rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    table.codex-table tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.14rem 0.48rem;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-rose  { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-cyan  { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* Interactive SVG Architecture Diagrams */
+    .diagram-card {
+      background-color: #080c14;
+      border: 1px solid #1e293b;
+      border-radius: 0.9rem;
+      padding: 1.1rem;
+      margin: 2rem 0;
+      overflow: hidden;
+    }
+    .diagram-card svg { width: 100%; height: auto; display: block; }
+    .svg-node { cursor: pointer; transition: filter 0.15s ease; }
+    .svg-node:hover { filter: drop-shadow(0 0 9px rgba(56, 189, 248, 0.65)); }
+    .svg-inspector {
+      margin-top: 0.85rem;
+      padding: 0.9rem 1.05rem;
+      border-radius: 0.65rem;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-left: 3px solid #38bdf8;
+      color: #cbd5e1;
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+    .flow-dash {
+      stroke-dasharray: 7 5;
+      animation: dashFlow 1.8s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    /* Sidebar Navigation */
+    .nav-chapter {
+      border-radius: 0.65rem;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-chapter.active {
+      background-color: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .nav-sublink {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      padding: 0.25rem 0.5rem 0.25rem 2.1rem;
+      border-radius: 0.35rem;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-sublink:hover { color: var(--accent-cyan); background: rgba(56, 189, 248, 0.08); }
+
+    .guide-section { display: none; animation: fadeIn 0.2s ease; }
+    .guide-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Accordion for 20 Deadly Sins */
+    .sin-body { display: none; }
+    .sin-card.open .sin-body { display: block; }
+    .sin-card.open .sin-chevron { transform: rotate(180deg); }
+
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #10b981;
+      padding: 0.65rem 1.05rem;
+      border-radius: 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="reading-progress"></div>
+  <div id="toast">Copied!</div>
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-black/65 z-40 hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Persistent Collapsible Left Navigation Rail -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-80 shrink-0 flex flex-col border-r border-sub transform -translate-x-full lg:translate-x-0 transition-transform duration-200" style="background-color: var(--bg-surface);">
+      <div class="p-4 border-b border-sub">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-400 via-cyan-500 to-amber-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg">JA</div>
+            <div>
+              <div class="text-sm font-extrabold leading-tight tracking-tight">Java Architect's Codex</div>
+              <div class="text-[11px] text-mut font-mono">Unabridged &bull; Java 25 &bull; SB 4.2</div>
+            </div>
+          </div>
+          <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg border border-sub text-mut">&times;</button>
+        </div>
+
+        <!-- Mastery Tracker -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between text-[11px] text-mut mb-1">
+            <span>Mastery Checklist</span>
+            <span id="mastery-label" class="font-mono text-sky-400 font-bold">0 / 8 (0%)</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--bg-elevated);">
+            <div id="mastery-bar" class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+          <div class="text-[11px] text-mut mt-1">Total Unabridged Read: <strong class="text-sec">~3.7 Hours</strong></div>
+        </div>
+
+        <!-- Full-Text Instant Search -->
+        <div class="mt-3 relative">
+          <input id="global-search" type="text" placeholder="Search prose, code, 20 sins..." class="w-full text-xs px-3 py-2 pl-8 rounded-lg border border-sub focus:outline-none focus:border-sky-400" style="background-color: var(--bg-base); color: var(--text-primary);" />
+          <svg class="w-3.5 h-3.5 text-mut absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <div id="search-dropdown" class="hidden mt-2 max-h-56 overflow-y-auto rounded-lg border border-sub p-1.5 space-y-1 shadow-xl" style="background-color: var(--bg-base);"></div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+
+      <div class="p-3 border-t border-sub text-[11px] text-mut flex items-center justify-between">
+        <span>Principal Engineer Ed.</span>
+        <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-mono font-bold">v2026.11</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Utility Bar -->
+      <header class="sticky top-0 z-30 flex items-center justify-between gap-3 px-4 sm:px-8 py-2.5 border-b border-sub backdrop-blur-md" style="background-color: rgba(11, 15, 23, 0.88);">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg border border-sub text-sec hover:border-sky-400" aria-label="Menu">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="text-xs font-mono truncate">
+            <span class="text-mut hidden sm:inline">Codex / </span>
+            <span id="breadcrumb-chapter" class="text-sky-400 font-bold">Chapter 1: The Modular Monolith</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="toggle-deepdives-btn" class="px-2.5 py-1.5 rounded-lg border border-sub text-[11px] font-mono font-semibold text-sec hover:border-sky-400 transition-colors" title="Expand or Collapse all Deep-Dive drawers">Expand Deep-Dives</button>
+          <button id="font-size-btn" class="px-2.5 py-1.5 rounded-lg border border-sub text-[11px] font-mono font-semibold text-sec hover:border-sky-400 transition-colors" title="Cycle Font Size">A&plusmn;</button>
+          <button id="theme-toggle-btn" class="px-2.5 py-1.5 rounded-lg border border-sub text-[11px] font-mono font-semibold text-sec hover:border-sky-400 transition-colors" title="Toggle Dark/Ivory Theme">Theme</button>
+        </div>
+      </header>
+
+      <!-- Main Reading Canvas -->
+      <main class="flex-1">
+        <div class="max-w-[960px] mx-auto px-5 sm:px-8 lg:px-12 py-8 lg:py-12">
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 1: THE MODULAR MONOLITH                                 -->
+          <!-- =============================================================== -->
+          <article id="ch-1" class="guide-section active prose-codex" data-title="Chapter 1: The Modular Monolith" data-short="Modular Monoliths" data-time="30 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 01</span>
+              <span class="badge badge-amber">30 MIN READ</span>
+              <span class="badge badge-green">Spring Modulith 2.2 &bull; ArchUnit 1.5 &bull; PostgreSQL 17</span>
+            </div>
+            <h1>The Modular Monolith: Compile-Time Governance &amp; In-JVM Isolation</h1>
+            <p class="text-lg text-sec">
+              The most expensive architectural fallacy of the last decade was conflating <strong>logical modularity</strong> with <strong>physical network distribution</strong>. A disciplined Modular Monolith delivers 90% of the organizational autonomy and clean domain boundaries promised by microservices at roughly 5% of the distributed systems tax—zero serialization overhead, zero partial-network-partition failure modes, deterministic local refactoring, and single-command local debugging.
+            </p>
+
+            <h2 id="ch1-1">1.1 The Physics of Monolith Rot &amp; Why Microservices Usually Fail First</h2>
+            <p>
+              Monoliths do not fail because they run inside one JVM; they fail because teams organize code by <strong>technical layer</strong> (<code>com.acme.controllers</code>, <code>com.acme.services</code>, <code>com.acme.repositories</code>). Layer-based packaging forces every repository, entity, and service to be declared <code>public</code>. Within 18 months, <code>OrderService</code> injects <code>InventoryRepository</code>, <code>BillingController</code> executes an ad-hoc Hibernate <code>JOIN</code> across five tables, and <strong>Conway's Law</strong> locks every squad into a single high-contention Big Ball of Mud.
+            </p>
+            <p>
+              Extracting microservices from an unmodularized codebase before your domain boundaries stabilize only creates a <strong>Distributed Monolith</strong>—the worst of both worlds, where every feature requires lockstep deployments across six repositories while paying 15ms of network and JSON/Protobuf serialization latency per hop.
+            </p>
+
+            <div class="table-wrap">
+              <table class="codex-table">
+                <thead>
+                  <tr>
+                    <th>Dimension</th>
+                    <th>Big Ball of Mud</th>
+                    <th>Modular Monolith</th>
+                    <th>Distributed Monolith</th>
+                    <th>True Microservices</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Logical Coupling</strong></td>
+                    <td><span class="badge badge-rose">High</span></td>
+                    <td><span class="badge badge-green">Low (Enforced)</span></td>
+                    <td><span class="badge badge-rose">High</span></td>
+                    <td><span class="badge badge-green">Low</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Deployment Coupling</strong></td>
+                    <td><span class="badge badge-amber">Single Artifact</span></td>
+                    <td><span class="badge badge-amber">Single Artifact</span></td>
+                    <td><span class="badge badge-rose">Lockstep Multi-Repo</span></td>
+                    <td><span class="badge badge-green">Independent</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Boundary Refactor Cost</strong></td>
+                    <td>Months</td>
+                    <td><span class="badge badge-green">5 Minutes (IDE)</span></td>
+                    <td>Quarters</td>
+                    <td>Months (DB + APIs)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Optimal Team Size</strong></td>
+                    <td>Never</td>
+                    <td><strong>2 &ndash; 45 Engineers</strong></td>
+                    <td>Never</td>
+                    <td><strong>40+ Engineers</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout-guru">
+              <div class="callout-badge text-amber-400">[GURU INSIGHT] &mdash; THE BOUNDARY DISCOVERY RULE</div>
+              <p class="!mb-0 text-sm">
+                Treat a Modular Monolith as a <strong>microkernel of Bounded Contexts</strong>. You get in-process method calls (nanoseconds) and ACID database transactions while preserving clean seams. When a single module later hits a genuine scaling bottleneck (e.g., 50x CPU spike in fraud scoring) or a squad grows past 30 engineers, extracting a well-encapsulated Spring Modulith module takes days instead of a year.
+              </p>
+            </div>
+
+            <h2 id="ch1-2">1.2 Enforcing Module Boundaries in Java (4 Mechanisms Compared)</h2>
+            <p>
+              Conventions in a wiki die the first week a deadline looms. Module boundaries must be enforced automatically by the compiler or CI build. Every module should expose a narrow <strong>Public API surface</strong> (immutable Java <code>record</code> DTOs, Domain Events, and narrow service interfaces in the module root or <code>api/</code>) while hiding JPA <code>@Entity</code> classes, repositories, and controllers inside <code>internal/</code> with <strong>package-private visibility</strong>.
+            </p>
+
+            <div class="table-wrap">
+              <table class="codex-table">
+                <thead>
+                  <tr>
+                    <th>Mechanism</th>
+                    <th>Enforcement</th>
+                    <th>Strengths</th>
+                    <th>Trade-Offs / Pitfalls</th>
+                    <th>Verdict</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Package-Private + Spring Modulith 2.2</strong></td>
+                    <td>Unit Test / CI (ArchUnit)</td>
+                    <td>Zero build boilerplate; built-in Transactional Outbox; auto-generated C4 PlantUML docs.</td>
+                    <td>Not enforced by <code>javac</code>; requires running verification test in CI.</td>
+                    <td><span class="badge badge-green">Recommended Default</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Gradle / Maven Multi-Module</strong></td>
+                    <td>Compile Time</td>
+                    <td>Hard compile-time dependency graph; separate <code>orders-api</code> and <code>orders-impl</code> JARs; faster incremental builds.</td>
+                    <td>Higher build-script ceremony; refactoring across modules requires moving files across subprojects.</td>
+                    <td><span class="badge badge-cyan">Best for 30+ Devs</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>JPMS (<code>module-info.java</code>)</strong></td>
+                    <td>Compile &amp; Runtime</td>
+                    <td>True JVM-level strong encapsulation; blocks illegal reflection into internals.</td>
+                    <td>Split-package friction with legacy JARs; Spring CGLIB proxy / Hibernate <code>opens</code> boilerplate.</td>
+                    <td><span class="badge badge-amber">Selective Use</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>OSGi</strong></td>
+                    <td>Dynamic Runtime</td>
+                    <td>Hot-swappable versioned bundles inside one JVM.</td>
+                    <td>Massive classloader complexity; largely obsolete for cloud-native K8s containers.</td>
+                    <td><span class="badge badge-rose">Avoid for New Apps</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 id="ch1-3">1.3 Spring Modulith Deep Internals &amp; Transactional Event Publication</h2>
+            <p>
+              <strong>Spring Modulith 2.2</strong> analyzes your application's bytecode via ArchUnit when you invoke <code>ApplicationModules.of(App.class).verify()</code>. By default, every direct subpackage of your main application class is an <em>Application Module</em>. Types in the module's root package are public API; everything in nested subpackages (e.g., <code>com.acme.orders.internal</code>) is strictly encapsulated unless explicitly exposed via <code>@NamedInterface</code>.
+            </p>
+            <p>
+              For decoupled cross-module communication, prefer <strong><code>@ApplicationModuleListener</code></strong> over synchronous <code>@EventListener</code>. It is a meta-annotation combining:
+            </p>
+            <ul>
+              <li><code>@Async</code> — executes on a separate Virtual Thread so the publisher's HTTP response is never slowed down by downstream listeners.</li>
+              <li><code>@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)</code> — guarantees the listener only runs if the Order transaction actually committed.</li>
+              <li><code>@Transactional(propagation = Propagation.REQUIRES_NEW)</code> — isolates the listener's database work in its own independent transaction.</li>
+            </ul>
+
+            <details class="deep-dive">
+              <summary>Wire-Level Mechanics: Crash Recovery &amp; Multi-Replica Deduplication in <code>event_publication</code></summary>
+              <div class="dd-body">
+                <p>
+                  What happens if the JVM crashes <em>after</em> committing the Order row but <em>before</em> the <code>@ApplicationModuleListener</code> finishes? Spring Modulith intercepts <code>ApplicationEventPublisher.publishEvent()</code> and writes a row into the <code>event_publication</code> table <strong>inside the publisher's original ACID transaction</strong> (with <code>completion_date = NULL</code>). Once each listener completes, Spring Modulith marks <code>completion_date = NOW()</code>.
+                </p>
+                <p>
+                  On startup or via a scheduled sweep, call <code>IncompleteEventPublications.resubmitIncompletePublicationsOlderThan(Duration.ofSeconds(60))</code> to replay crashed events. In a <strong>multi-replica Kubernetes deployment</strong>, guard this sweep with <strong>ShedLock</strong> or PostgreSQL <code>SELECT ... FOR UPDATE SKIP LOCKED</code> so two pods never resubmit the same stale publication concurrently, and make every listener idempotent.
+                </p>
+              </div>
+            </details>
+
+            <h2 id="ch1-4">1.4 Database Modularity Inside One Physical PostgreSQL Cluster</h2>
+            <p>
+              Code modularity is an illusion if all modules share the <code>public</code> schema and cross-join tables. You do <em>not</em> need four RDS instances on Day 1—instead, enforce <strong>Schema-per-Module</strong> inside one PostgreSQL cluster with <strong>strict PostgreSQL role isolation</strong>:
+            </p>
+            <ul>
+              <li>Create dedicated schemas (<code>orders</code>, <code>inventory</code>, <code>risk</code>, <code>ledger</code>) and dedicated DB roles (<code>svc_orders</code>, <code>svc_inventory</code>) with <code>REVOKE ALL ON SCHEMA public FROM PUBLIC</code>.</li>
+              <li><strong>Zero Cross-Schema Foreign Keys:</strong> Reference external aggregates using strongly-typed Value Object IDs (<code>public record CustomerId(UUID value) {}</code>) instead of JPA <code>@ManyToOne</code> entity graphs.</li>
+              <li><strong>Separate Flyway Histories:</strong> Each module owns its own migration folder (<code>db/migration/orders</code>) and history table (<code>orders.flyway_schema_history</code>).</li>
+              <li><strong>Cross-Module Reporting:</strong> Build lightweight event-driven Materialized Read Models (CQRS-lite) or compose data in a BFF/Query facade rather than writing cross-schema SQL joins.</li>
+            </ul>
+
+            <h2 id="ch1-5">1.5 Automated Architectural Fitness Functions with ArchUnit</h2>
+            <p>
+              Combine Spring Modulith's module verifier with custom ArchUnit 1.5 rules in CI to enforce Hexagonal Architecture inside every module, ban <code>@Entity</code> leakage into REST controllers, ban field injection (<code>@Autowired</code> on fields), and ban <code>float</code>/<code>double</code> in monetary domain classes.
+            </p>
+
+            <h2 id="ch1-6">1.6 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c1-t1">OrderModuleAPI.java</button>
+                  <button class="code-tab-btn" data-tab="c1-t2">OrderExecutionService.java</button>
+                  <button class="code-tab-btn" data-tab="c1-t3">InventoryEventListener.java</button>
+                  <button class="code-tab-btn" data-tab="c1-t4">ArchitectureFitnessTest.java</button>
+                  <button class="code-tab-btn" data-tab="c1-t5">schema-isolation.sql</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c1-t1"><code><span class="tok-kw">package</span> com.acme.commerce.orders; <span class="tok-com">// Root package = Public Module API</span>
+
+<span class="tok-kw">import</span> org.springframework.modulith.events.Externalized;
+<span class="tok-kw">import</span> java.math.BigDecimal;
+<span class="tok-kw">import</span> java.time.Instant;
+<span class="tok-kw">import</span> java.util.List;
+<span class="tok-kw">import</span> java.util.UUID;
+
+<span class="tok-com">// Strongly-typed Value Object IDs prevent accidental cross-module entity graphs</span>
+<span class="tok-kw">public record</span> <span class="tok-typ">OrderId</span>(<span class="tok-typ">UUID</span> value) {}
+<span class="tok-kw">public record</span> <span class="tok-typ">CustomerId</span>(<span class="tok-typ">UUID</span> value) {}
+<span class="tok-kw">public record</span> <span class="tok-typ">SkuCode</span>(<span class="tok-typ">String</span> value) {}
+
+<span class="tok-kw">public record</span> <span class="tok-typ">OrderLineItem</span>(<span class="tok-typ">SkuCode</span> sku, <span class="tok-kw">int</span> quantity, <span class="tok-typ">BigDecimal</span> unitPrice) {}
+
+<span class="tok-kw">public record</span> <span class="tok-typ">PlaceOrderCommand</span>(
+    <span class="tok-typ">CustomerId</span> customerId,
+    <span class="tok-typ">List</span>&lt;<span class="tok-typ">OrderLineItem</span>&gt; items,
+    <span class="tok-typ">String</span> currencyCode,
+    <span class="tok-typ">String</span> idempotencyKey
+) {}
+
+<span class="tok-com">// Published in-JVM via Spring Modulith AND ready for Kafka externalization</span>
+<span class="tok-ann">@Externalized</span>(<span class="tok-str">"commerce.orders.placed::#{#this.orderId().value().toString()}"</span>)
+<span class="tok-kw">public record</span> <span class="tok-typ">OrderPlacedEvent</span>(
+    <span class="tok-typ">UUID</span> eventId,
+    <span class="tok-typ">OrderId</span> orderId,
+    <span class="tok-typ">CustomerId</span> customerId,
+    <span class="tok-typ">List</span>&lt;<span class="tok-typ">OrderLineItem</span>&gt; items,
+    <span class="tok-typ">BigDecimal</span> totalAmount,
+    <span class="tok-typ">Instant</span> occurredAt
+) {}
+
+<span class="tok-kw">public interface</span> <span class="tok-typ">OrderFacade</span> {
+    <span class="tok-typ">OrderId</span> placeOrder(<span class="tok-typ">PlaceOrderCommand</span> command);
+}</code></pre>
+<pre class="code-panel" data-panel="c1-t2"><code><span class="tok-kw">package</span> com.acme.commerce.orders.internal; <span class="tok-com">// Encapsulated internal package</span>
+
+<span class="tok-kw">import</span> com.acme.commerce.orders.*;
+<span class="tok-kw">import</span> org.springframework.context.ApplicationEventPublisher;
+<span class="tok-kw">import</span> org.springframework.stereotype.Service;
+<span class="tok-kw">import</span> org.springframework.transaction.annotation.Transactional;
+<span class="tok-kw">import</span> java.math.BigDecimal;
+<span class="tok-kw">import</span> java.time.Instant;
+<span class="tok-kw">import</span> java.util.UUID;
+
+<span class="tok-ann">@Service</span>
+<span class="tok-kw">class</span> <span class="tok-typ">OrderExecutionService</span> <span class="tok-kw">implements</span> <span class="tok-typ">OrderFacade</span> {
+
+    <span class="tok-kw">private final</span> <span class="tok-typ">OrderJpaRepository</span> repository;
+    <span class="tok-kw">private final</span> <span class="tok-typ">ApplicationEventPublisher</span> events;
+
+    <span class="tok-typ">OrderExecutionService</span>(<span class="tok-typ">OrderJpaRepository</span> repository, <span class="tok-typ">ApplicationEventPublisher</span> events) {
+        <span class="tok-kw">this</span>.repository = repository;
+        <span class="tok-kw">this</span>.events = events;
+    }
+
+    <span class="tok-ann">@Override</span>
+    <span class="tok-ann">@Transactional</span>
+    <span class="tok-kw">public</span> <span class="tok-typ">OrderId</span> placeOrder(<span class="tok-typ">PlaceOrderCommand</span> cmd) {
+        <span class="tok-com">// Idempotency guard prevents duplicate orders on client retry</span>
+        <span class="tok-kw">var</span> existing = repository.findByIdempotencyKey(cmd.idempotencyKey());
+        <span class="tok-kw">if</span> (existing.isPresent()) {
+            <span class="tok-kw">return new</span> <span class="tok-typ">OrderId</span>(existing.get().getId());
+        }
+
+        <span class="tok-typ">BigDecimal</span> total = cmd.items().stream()
+            .map(i -&gt; i.unitPrice().multiply(<span class="tok-typ">BigDecimal</span>.valueOf(i.quantity())))
+            .reduce(<span class="tok-typ">BigDecimal</span>.ZERO, <span class="tok-typ">BigDecimal</span>::add);
+
+        <span class="tok-kw">var</span> entity = <span class="tok-typ">OrderEntity</span>.create(
+            <span class="tok-typ">UUID</span>.randomUUID(), cmd.customerId().value(), total, cmd.currencyCode(), cmd.idempotencyKey()
+        );
+        repository.save(entity);
+
+        <span class="tok-com">// Written to event_publication in the EXACT same ACID transaction</span>
+        events.publishEvent(<span class="tok-kw">new</span> <span class="tok-typ">OrderPlacedEvent</span>(
+            <span class="tok-typ">UUID</span>.randomUUID(), <span class="tok-kw">new</span> <span class="tok-typ">OrderId</span>(entity.getId()),
+            cmd.customerId(), cmd.items(), total, <span class="tok-typ">Instant</span>.now()
+        ));
+        <span class="tok-kw">return new</span> <span class="tok-typ">OrderId</span>(entity.getId());
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c1-t3"><code><span class="tok-kw">package</span> com.acme.commerce.inventory.internal;
+
+<span class="tok-kw">import</span> com.acme.commerce.orders.OrderPlacedEvent;
+<span class="tok-kw">import</span> org.springframework.modulith.events.ApplicationModuleListener;
+<span class="tok-kw">import</span> org.springframework.stereotype.Component;
+
+<span class="tok-ann">@Component</span>
+<span class="tok-kw">class</span> <span class="tok-typ">InventoryEventListener</span> {
+
+    <span class="tok-kw">private final</span> <span class="tok-typ">StockRepository</span> stockRepo;
+    <span class="tok-kw">private final</span> <span class="tok-typ">ProcessedEventRepository</span> dedupRepo;
+
+    <span class="tok-typ">InventoryEventListener</span>(<span class="tok-typ">StockRepository</span> stockRepo, <span class="tok-typ">ProcessedEventRepository</span> dedupRepo) {
+        <span class="tok-kw">this</span>.stockRepo = stockRepo;
+        <span class="tok-kw">this</span>.dedupRepo = dedupRepo;
+    }
+
+    <span class="tok-ann">@ApplicationModuleListener</span>
+    <span class="tok-kw">void</span> onOrderPlaced(<span class="tok-typ">OrderPlacedEvent</span> event) {
+        <span class="tok-com">// Idempotent deduplication inside REQUIRES_NEW transaction</span>
+        <span class="tok-kw">if</span> (dedupRepo.insertIgnore(event.eventId(), <span class="tok-str">"inventory-reservation"</span>) == <span class="tok-num">0</span>) {
+            <span class="tok-kw">return</span>;
+        }
+        event.items().forEach(item -&gt;
+            stockRepo.decrementAvailable(item.sku().value(), item.quantity())
+        );
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c1-t4"><code><span class="tok-kw">package</span> com.acme.commerce;
+
+<span class="tok-kw">import</span> com.tngtech.archunit.core.importer.ClassFileImporter;
+<span class="tok-kw">import</span> com.tngtech.archunit.library.GeneralCodingRules;
+<span class="tok-kw">import</span> jakarta.persistence.Entity;
+<span class="tok-kw">import</span> org.junit.jupiter.api.Test;
+<span class="tok-kw">import</span> org.springframework.modulith.core.ApplicationModules;
+<span class="tok-kw">import</span> org.springframework.web.bind.annotation.RestController;
+<span class="tok-kw">import static</span> com.tngtech.archunit.lang.syntax.ArchRuleDefinition.*;
+
+<span class="tok-kw">class</span> <span class="tok-typ">ArchitectureFitnessTest</span> {
+
+    <span class="tok-kw">private final</span> <span class="tok-typ">ApplicationModules</span> modules = <span class="tok-typ">ApplicationModules</span>.of(<span class="tok-typ">CommerceApp</span>.<span class="tok-kw">class</span>);
+
+    <span class="tok-ann">@Test</span>
+    <span class="tok-kw">void</span> verifySpringModulithBoundariesAndZeroCycles() {
+        modules.verify(); <span class="tok-com">// Fails on cycles or illegal *.internal.* access</span>
+    }
+
+    <span class="tok-ann">@Test</span>
+    <span class="tok-kw">void</span> enforceEnterpriseCodingFitness() {
+        <span class="tok-kw">var</span> classes = <span class="tok-kw">new</span> <span class="tok-typ">ClassFileImporter</span>().importPackages(<span class="tok-str">"com.acme.commerce"</span>);
+
+        <span class="tok-com">// 1. Ban field injection across the entire codebase</span>
+        <span class="tok-typ">GeneralCodingRules</span>.NO_CLASSES_SHOULD_USE_FIELD_INJECTION.check(classes);
+
+        <span class="tok-com">// 2. Ban JPA @Entity leakage in REST Controllers</span>
+        noClasses().that().areAnnotatedWith(<span class="tok-typ">RestController</span>.<span class="tok-kw">class</span>)
+            .should().dependOnClassesThat().areAnnotatedWith(<span class="tok-typ">Entity</span>.<span class="tok-kw">class</span>)
+            .check(classes);
+
+        <span class="tok-com">// 3. Ban float/double in monetary domain classes</span>
+        noFields().that().areDeclaredInClassesThat().resideInAPackage(<span class="tok-str">"..orders.."</span>)
+            .should().haveRawType(<span class="tok-kw">double</span>.<span class="tok-kw">class</span>)
+            .orShould().haveRawType(<span class="tok-kw">float</span>.<span class="tok-kw">class</span>)
+            .check(classes);
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c1-t5"><code><span class="tok-com">-- Strict Schema-per-Module Isolation inside ONE PostgreSQL 17 Cluster</span>
+<span class="tok-kw">REVOKE ALL ON SCHEMA</span> public <span class="tok-kw">FROM PUBLIC</span>;
+
+<span class="tok-kw">CREATE SCHEMA</span> orders;
+<span class="tok-kw">CREATE SCHEMA</span> inventory;
+
+<span class="tok-kw">CREATE ROLE</span> svc_orders <span class="tok-kw">LOGIN PASSWORD</span> <span class="tok-str">'vault-injected-secret'</span>;
+<span class="tok-kw">CREATE ROLE</span> svc_inventory <span class="tok-kw">LOGIN PASSWORD</span> <span class="tok-str">'vault-injected-secret'</span>;
+
+<span class="tok-kw">GRANT USAGE, CREATE ON SCHEMA</span> orders <span class="tok-kw">TO</span> svc_orders;
+<span class="tok-kw">GRANT USAGE, CREATE ON SCHEMA</span> inventory <span class="tok-kw">TO</span> svc_inventory;
+
+<span class="tok-com">-- Spring Modulith Transactional Event Publication Registry</span>
+<span class="tok-kw">CREATE TABLE</span> orders.event_publication (
+    id               <span class="tok-typ">UUID</span> <span class="tok-kw">PRIMARY KEY</span>,
+    listener_id      <span class="tok-typ">VARCHAR</span>(<span class="tok-num">512</span>) <span class="tok-kw">NOT NULL</span>,
+    event_type       <span class="tok-typ">VARCHAR</span>(<span class="tok-num">512</span>) <span class="tok-kw">NOT NULL</span>,
+    serialized_event <span class="tok-typ">TEXT</span> <span class="tok-kw">NOT NULL</span>,
+    publication_date <span class="tok-typ">TIMESTAMPTZ</span> <span class="tok-kw">NOT NULL</span>,
+    completion_date  <span class="tok-typ">TIMESTAMPTZ</span>
+);
+
+<span class="tok-com">-- Partial index makes incomplete-event crash sweeps O(incomplete) instead of O(all)</span>
+<span class="tok-kw">CREATE INDEX</span> idx_event_pub_incomplete
+    <span class="tok-kw">ON</span> orders.event_publication (publication_date)
+    <span class="tok-kw">WHERE</span> completion_date <span class="tok-kw">IS NULL</span>;</code></pre>
+            </div>
+
+            <h2 id="ch1-7">1.7 Interactive Architecture Diagram: Modular Monolith Topology</h2>
+            <div class="diagram-card" data-diagram="ch1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">Interactive Blueprint &mdash; Click Any Component for Telemetry &amp; Rules</span>
+                <span class="text-[11px] text-slate-400">Spring Modulith 2.2 + PG17</span>
+              </div>
+              <svg viewBox="0 0 840 340" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="14" width="812" height="218" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <text x="30" y="35" fill="#94a3b8" font-size="11" font-family="JetBrains Mono" font-weight="600">SINGLE JVM PROCESS &mdash; HTTP/gRPC INGRESS &rarr; BOUNDED MODULES</text>
+
+                <g class="svg-node" data-inspect="Orders Module (com.acme.commerce.orders): Exposes OrderFacade & OrderPlacedEvent. All JPA entities and OrderExecutionService are package-private inside .internal. ArchUnit fails CI if any other module imports .internal.">
+                  <rect x="30" y="52" width="180" height="104" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="1.8"/>
+                  <text x="44" y="72" fill="#38bdf8" font-size="12" font-weight="700">Orders Module</text>
+                  <rect x="42" y="82" width="156" height="26" rx="4" fill="#082f49" stroke="#38bdf8"/>
+                  <text x="52" y="99" fill="#e0f2fe" font-size="10" font-family="JetBrains Mono">API: OrderFacade</text>
+                  <rect x="42" y="116" width="156" height="28" rx="4" fill="#1e293b" stroke="#475569"/>
+                  <text x="52" y="134" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">internal.* (Shielded)</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Inventory Module (com.acme.commerce.inventory): Subscribes asynchronously to OrderPlacedEvent via @ApplicationModuleListener in REQUIRES_NEW transaction. Deduplicates via processed_events table.">
+                  <rect x="230" y="52" width="180" height="104" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.8"/>
+                  <text x="244" y="72" fill="#34d399" font-size="12" font-weight="700">Inventory Module</text>
+                  <rect x="242" y="82" width="156" height="26" rx="4" fill="#064e3b" stroke="#10b981"/>
+                  <text x="252" y="99" fill="#d1fae5" font-size="9.5" font-family="JetBrains Mono">@ApplicationModuleListener</text>
+                  <rect x="242" y="116" width="156" height="28" rx="4" fill="#1e293b" stroke="#475569"/>
+                  <text x="252" y="134" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">internal.* (Stock)</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Risk Module (com.acme.commerce.risk): Synchronous in-JVM scoring facade (<0.1ms). Easily extractable to a standalone gRPC microservice later via Branch by Abstraction.">
+                  <rect x="430" y="52" width="180" height="104" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.8"/>
+                  <text x="444" y="72" fill="#fbbf24" font-size="12" font-weight="700">Risk Module</text>
+                  <rect x="442" y="82" width="156" height="26" rx="4" fill="#451a03" stroke="#f59e0b"/>
+                  <text x="452" y="99" fill="#fef3c7" font-size="10" font-family="JetBrains Mono">API: RiskEvaluator</text>
+                  <rect x="442" y="116" width="156" height="28" rx="4" fill="#1e293b" stroke="#475569"/>
+                  <text x="452" y="134" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">internal.* (Rules)</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Ledger Module (com.acme.commerce.ledger): Double-entry financial ledger using BigDecimal only (enforced by ArchUnit). Externalizes LedgerPostedEvent to Kafka for BI.">
+                  <rect x="630" y="52" width="180" height="104" rx="8" fill="#111827" stroke="#818cf8" stroke-width="1.8"/>
+                  <text x="644" y="72" fill="#a5b4fc" font-size="12" font-weight="700">Ledger Module</text>
+                  <rect x="642" y="82" width="156" height="26" rx="4" fill="#1e1b4b" stroke="#818cf8"/>
+                  <text x="652" y="99" fill="#e0e7ff" font-size="10" font-family="JetBrains Mono">Listener + @Externalized</text>
+                  <rect x="642" y="116" width="156" height="28" rx="4" fill="#1e293b" stroke="#475569"/>
+                  <text x="652" y="134" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">internal.* (Entries)</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Transactional Event Publication Log: Persists domain events atomically with business state. Guarantees at-least-once delivery across JVM crashes via IncompleteEventPublications sweep.">
+                  <rect x="80" y="176" width="680" height="40" rx="6" fill="#451a03" stroke="#f59e0b" stroke-width="1.6"/>
+                  <text x="420" y="201" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700" font-family="JetBrains Mono">Transactional Event Publication Registry (In-JVM Outbox)</text>
+                </g>
+
+                <line x1="120" y1="156" x2="180" y2="176" stroke="#f59e0b" stroke-width="2" class="flow-dash"/>
+                <line x1="320" y1="176" x2="320" y2="156" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+                <line x1="680" y1="176" x2="710" y2="156" stroke="#818cf8" stroke-width="2" class="flow-dash"/>
+
+                <rect x="14" y="248" width="812" height="78" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+                <text x="30" y="268" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono" font-weight="600">POSTGRESQL 17 CLUSTER &mdash; SCHEMA-PER-MODULE + ROLE ISOLATION (ZERO CROSS-SCHEMA FKs)</text>
+                <g class="svg-node" data-inspect="schema: orders — Owned exclusively by role svc_orders. Separate Flyway history table.">
+                  <rect x="30" y="278" width="180" height="36" rx="5" fill="#082f49" stroke="#38bdf8"/>
+                  <text x="120" y="300" text-anchor="middle" fill="#e0f2fe" font-size="11" font-family="JetBrains Mono">schema: orders</text>
+                </g>
+                <g class="svg-node" data-inspect="schema: inventory — Owned by role svc_inventory. References orders only by UUID.">
+                  <rect x="230" y="278" width="180" height="36" rx="5" fill="#064e3b" stroke="#10b981"/>
+                  <text x="320" y="300" text-anchor="middle" fill="#d1fae5" font-size="11" font-family="JetBrains Mono">schema: inventory</text>
+                </g>
+                <g class="svg-node" data-inspect="schema: risk — Owned by role svc_risk. Ready for independent RDS extraction.">
+                  <rect x="430" y="278" width="180" height="36" rx="5" fill="#451a03" stroke="#f59e0b"/>
+                  <text x="520" y="300" text-anchor="middle" fill="#fef3c7" font-size="11" font-family="JetBrains Mono">schema: risk</text>
+                </g>
+                <g class="svg-node" data-inspect="schema: ledger — Append-only financial ledger owned by role svc_ledger.">
+                  <rect x="630" y="278" width="180" height="36" rx="5" fill="#1e1b4b" stroke="#818cf8"/>
+                  <text x="720" y="300" text-anchor="middle" fill="#e0e7ff" font-size="11" font-family="JetBrains Mono">schema: ledger</text>
+                </g>
+              </svg>
+              <div class="svg-inspector">Click any node in the diagram above to inspect its encapsulation rules, failure modes, and enforcement mechanisms.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 2: PRODUCTION MICROSERVICES                             -->
+          <!-- =============================================================== -->
+          <article id="ch-2" class="guide-section prose-codex" data-title="Chapter 2: Production Microservices" data-short="Production Microservices" data-time="35 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 02</span>
+              <span class="badge badge-amber">35 MIN READ</span>
+              <span class="badge badge-green">DDD &bull; Resilience4j &bull; Sagas &bull; Zero-Trust</span>
+            </div>
+            <h1>Production Microservices: Distributed Systems Engineering</h1>
+            <p class="text-lg text-sec">
+              Once you cross a network boundary, you leave the comfortable world of deterministic method calls and enter the domain of partial failure, clock skew, packet loss, and cascading latency. Production microservices succeed only when built on <strong>DDD Bounded Contexts</strong>, rigorous <strong>Timeout &amp; Retry Mathematics</strong>, and <strong>Saga-based eventual consistency</strong>.
+            </p>
+
+            <h2 id="ch2-1">2.1 Strategic &amp; Tactical DDD for Service Boundaries</h2>
+            <p>
+              Classify every subdomain into <strong>Core</strong> (your competitive advantage—build custom, invest your best engineers), <strong>Supporting</strong> (necessary but not differentiating), or <strong>Generic</strong> (auth, email, billing—buy SaaS). Align microservices 1:1 with Bounded Contexts, and govern their integration with explicit Context Maps:
+            </p>
+            <ul>
+              <li><strong>Anti-Corruption Layer (ACL):</strong> Translate messy legacy or vendor models at the adapter edge so foreign terminology never pollutes your domain aggregates.</li>
+              <li><strong>Open Host Service (OHS) + Published Language:</strong> Expose a versioned Protobuf/OpenAPI contract for many downstream consumers.</li>
+              <li><strong>Vernon's 4 Rules of Aggregate Design:</strong> (1) Model true invariants in consistency boundaries, (2) Design small aggregates, (3) Reference other aggregates by identity only, (4) Use eventual consistency outside the boundary.</li>
+            </ul>
+
+            <h2 id="ch2-2">2.2 The 8 Fallacies, Timeout Budgets &amp; Resilience4j Internals</h2>
+            <p>
+              Every synchronous hop multiplies failure probability. If a checkout request synchronously fans out across 5 microservices each boasting 99.9% availability, your composite availability drops dramatically:
+            </p>
+            <div class="formula-box">
+              Composite Availability:  A_total = &prod; A_i   &rArr;   (0.999)^5 = 99.50%  (~43.8 hours downtime/year!)<br/>
+              Retry Storm Amplification:  R = (1 + r)^h   &rArr;   3 retries across 4 layers = 4^4 = 256&times; traffic spike!
+            </div>
+            <p>
+              To prevent Retry Storms from DDoSing a recovering service back into oblivion, combine <strong>Exponential Backoff with Full Jitter</strong> (<code>sleep = random(0, min(cap, base * 2^attempt))</code>) with a <strong>Retry Budget</strong> (cap retries at 10% of normal request volume).
+            </p>
+            <p>
+              In <strong>Resilience4j</strong>, decorator ordering is non-negotiable. The outermost decorator executes first:
+            </p>
+            <div class="formula-box">
+              Retry ( CircuitBreaker ( RateLimiter ( TimeLimiter ( Bulkhead ( DownstreamCall ) ) ) ) )
+            </div>
+            <p>
+              Because <code>Retry</code> wraps <code>CircuitBreaker</code>, once the circuit trips to <code>OPEN</code>, retries fail fast in microseconds instead of hammering a dead dependency. With Java 25 Virtual Threads, always use <strong><code>SemaphoreBulkhead</code></strong> rather than <code>ThreadPoolBulkhead</code>.
+            </p>
+
+            <div class="callout callout-war">
+              <div class="callout-badge text-purple-400">[PRODUCTION WAR STORY] &mdash; THE 256x BLACK FRIDAY RETRY CASCADE</div>
+              <p class="!mb-0 text-sm">
+                A Tier-1 retailer experienced a 400ms GC pause in its Inventory service. Because the Edge Gateway, Order Service, Pricing Service, and Inventory Client each had <code>maxRetries=3</code> with fixed 100ms backoff and no Circuit Breaker, a normal 2,000 RPS load exploded into <strong>512,000 RPS</strong> in 4 seconds, saturating NICs and taking down the entire checkout cluster for 47 minutes. Fix: Retry only at the leaf or gateway (never both), add Full Jitter, and enforce a 10% retry budget.
+              </p>
+            </div>
+
+            <h2 id="ch2-3">2.3 Distributed Consistency, Sagas &amp; Outbox Mastery</h2>
+            <p>
+              Two-Phase Commit (XA/JTA) holds database locks across network round-trips and blocks indefinitely if the coordinator crashes. Instead, model multi-service workflows as <strong>Sagas</strong>—a sequence of local ACID transactions paired with <strong>Compensating Transactions</strong>.
+            </p>
+            <ul>
+              <li><strong>Compensable Transactions:</strong> Steps before the pivot that can be semantically undone (e.g., <code>ReserveInventory</code> &harr; <code>ReleaseInventory</code>).</li>
+              <li><strong>Pivot Transaction:</strong> The go/no-go point (e.g., <code>CapturePayment</code>). If it fails, compensate backward; if it succeeds, the Saga must run to completion.</li>
+              <li><strong>Retryable Transactions:</strong> Steps after the pivot guaranteed to eventually succeed (e.g., <code>ScheduleShipment</code>).</li>
+              <li><strong>Semantic Locks:</strong> Because Sagas lack ACID Isolation ("I"), mark records with an explicit intermediate state (<code>PENDING_RESERVATION</code>) so concurrent requests cannot double-spend or read half-baked state.</li>
+            </ul>
+
+            <h2 id="ch2-4">2.4 Edge Architecture, API Gateways &amp; Zero-Trust Service Identity</h2>
+            <p>
+              Separate <strong>North-South</strong> edge concerns (TLS termination, WAF, OAuth2/OIDC validation, external rate limiting via Envoy/Kubernetes Gateway API) from <strong>East-West</strong> service-to-service identity (mTLS with SPIFFE SVIDs or short-lived Token Exchange JWTs). Never trust an internal IP address as authentication.
+            </p>
+
+            <h2 id="ch2-5">2.5 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c2-t1">ResilienceConfig.java</button>
+                  <button class="code-tab-btn" data-tab="c2-t2">OrderSagaOrchestrator.java</button>
+                  <button class="code-tab-btn" data-tab="c2-t3">OutboxEventPublisher.java</button>
+                  <button class="code-tab-btn" data-tab="c2-t4">AntiCorruptionAdapter.java</button>
+                  <button class="code-tab-btn" data-tab="c2-t5">application-resilience.yml</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c2-t1"><code><span class="tok-kw">package</span> com.acme.orders.infrastructure;
+
+<span class="tok-kw">import</span> io.github.resilience4j.bulkhead.Bulkhead;
+<span class="tok-kw">import</span> io.github.resilience4j.circuitbreaker.CircuitBreaker;
+<span class="tok-kw">import</span> io.github.resilience4j.decorators.Decorators;
+<span class="tok-kw">import</span> io.github.resilience4j.retry.Retry;
+<span class="tok-kw">import</span> java.util.function.Supplier;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">ResilientExecutor</span> {
+
+    <span class="tok-kw">private final</span> <span class="tok-typ">Retry</span> retry;
+    <span class="tok-kw">private final</span> <span class="tok-typ">CircuitBreaker</span> circuitBreaker;
+    <span class="tok-kw">private final</span> <span class="tok-typ">Bulkhead</span> semaphoreBulkhead;
+
+    <span class="tok-kw">public</span> <span class="tok-typ">ResilientExecutor</span>(<span class="tok-typ">Retry</span> retry, <span class="tok-typ">CircuitBreaker</span> cb, <span class="tok-typ">Bulkhead</span> bulkhead) {
+        <span class="tok-kw">this</span>.retry = retry;
+        <span class="tok-kw">this</span>.circuitBreaker = cb;
+        <span class="tok-kw">this</span>.semaphoreBulkhead = bulkhead;
+    }
+
+    <span class="tok-kw">public</span> &lt;<span class="tok-typ">T</span>&gt; <span class="tok-typ">T</span> execute(<span class="tok-typ">Supplier</span>&lt;<span class="tok-typ">T</span>&gt; call, <span class="tok-typ">Supplier</span>&lt;<span class="tok-typ">T</span>&gt; fallback) {
+        <span class="tok-com">// Exact decorator order: Retry(CircuitBreaker(Bulkhead(call)))</span>
+        <span class="tok-kw">return</span> <span class="tok-typ">Decorators</span>.ofSupplier(call)
+            .withBulkhead(semaphoreBulkhead)
+            .withCircuitBreaker(circuitBreaker)
+            .withRetry(retry)
+            .withFallback(<span class="tok-typ">Exception</span>.<span class="tok-kw">class</span>, ex -&gt; fallback.get())
+            .get();
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c2-t2"><code><span class="tok-kw">package</span> com.acme.orders.saga;
+
+<span class="tok-kw">import</span> java.util.UUID;
+
+<span class="tok-com">// Java 25 Sealed State Machine for Checkout Saga</span>
+<span class="tok-kw">public sealed interface</span> <span class="tok-typ">SagaState</span> {
+    <span class="tok-kw">record</span> <span class="tok-typ">PendingReservation</span>(<span class="tok-typ">UUID</span> orderId) <span class="tok-kw">implements</span> <span class="tok-typ">SagaState</span> {}
+    <span class="tok-kw">record</span> <span class="tok-typ">StockReserved</span>(<span class="tok-typ">UUID</span> orderId, <span class="tok-typ">String</span> reservationId) <span class="tok-kw">implements</span> <span class="tok-typ">SagaState</span> {}
+    <span class="tok-kw">record</span> <span class="tok-typ">PaymentCaptured</span>(<span class="tok-typ">UUID</span> orderId, <span class="tok-typ">String</span> txId) <span class="tok-kw">implements</span> <span class="tok-typ">SagaState</span> {}
+    <span class="tok-kw">record</span> <span class="tok-typ">Compensated</span>(<span class="tok-typ">UUID</span> orderId, <span class="tok-typ">String</span> reason) <span class="tok-kw">implements</span> <span class="tok-typ">SagaState</span> {}
+}
+
+<span class="tok-kw">public class</span> <span class="tok-typ">OrderSagaOrchestrator</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">InventoryClient</span> inventory;
+    <span class="tok-kw">private final</span> <span class="tok-typ">PaymentClient</span> payments;
+
+    <span class="tok-kw">public</span> <span class="tok-typ">SagaState</span> advance(<span class="tok-typ">SagaState</span> current) {
+        <span class="tok-kw">return switch</span> (current) {
+            <span class="tok-kw">case</span> <span class="tok-typ">SagaState.PendingReservation</span>(var id) -&gt; {
+                <span class="tok-kw">var</span> resId = inventory.reserve(id); <span class="tok-com">// Semantic Lock: PENDING_RESERVATION</span>
+                <span class="tok-kw">yield new</span> <span class="tok-typ">SagaState.StockReserved</span>(id, resId);
+            }
+            <span class="tok-kw">case</span> <span class="tok-typ">SagaState.StockReserved</span>(var id, var resId) -&gt; {
+                <span class="tok-kw">try</span> {
+                    <span class="tok-kw">var</span> txId = payments.capture(id); <span class="tok-com">// Pivot Transaction</span>
+                    <span class="tok-kw">yield new</span> <span class="tok-typ">SagaState.PaymentCaptured</span>(id, txId);
+                } <span class="tok-kw">catch</span> (<span class="tok-typ">PaymentDeclinedException</span> ex) {
+                    inventory.release(resId);        <span class="tok-com">// Compensating Transaction</span>
+                    <span class="tok-kw">yield new</span> <span class="tok-typ">SagaState.Compensated</span>(id, ex.getMessage());
+                }
+            }
+            <span class="tok-kw">case</span> <span class="tok-typ">SagaState.PaymentCaptured</span> done -&gt; done;
+            <span class="tok-kw">case</span> <span class="tok-typ">SagaState.Compensated</span> done -&gt; done;
+        };
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c2-t3"><code><span class="tok-kw">package</span> com.acme.orders.outbox;
+
+<span class="tok-kw">import</span> org.springframework.jdbc.core.simple.JdbcClient;
+<span class="tok-kw">import</span> org.springframework.stereotype.Component;
+<span class="tok-kw">import</span> org.springframework.transaction.annotation.Transactional;
+<span class="tok-kw">import</span> java.util.UUID;
+
+<span class="tok-ann">@Component</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">OutboxEventPublisher</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">JdbcClient</span> jdbc;
+
+    <span class="tok-kw">public</span> <span class="tok-typ">OutboxEventPublisher</span>(<span class="tok-typ">JdbcClient</span> jdbc) { <span class="tok-kw">this</span>.jdbc = jdbc; }
+
+    <span class="tok-ann">@Transactional</span>
+    <span class="tok-kw">public void</span> append(<span class="tok-typ">String</span> aggregateType, <span class="tok-typ">UUID</span> aggregateId, <span class="tok-typ">String</span> eventType, <span class="tok-typ">String</span> jsonPayload) {
+        jdbc.sql(<span class="tok-str">"""
+            INSERT INTO orders.outbox_events (id, aggregate_type, aggregate_id, event_type, payload)
+            VALUES (:id, :aggType, :aggId, :type, CAST(:payload AS jsonb))
+            """</span>)
+            .param(<span class="tok-str">"id"</span>, <span class="tok-typ">UUID</span>.randomUUID())
+            .param(<span class="tok-str">"aggType"</span>, aggregateType)
+            .param(<span class="tok-str">"aggId"</span>, aggregateId.toString())
+            .param(<span class="tok-str">"type"</span>, eventType)
+            .param(<span class="tok-str">"payload"</span>, jsonPayload)
+            .update();
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c2-t4"><code><span class="tok-kw">package</span> com.acme.orders.acl;
+
+<span class="tok-kw">import</span> java.math.BigDecimal;
+
+<span class="tok-com">// Anti-Corruption Layer: isolates clean domain from legacy ERP codes</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">LegacyErpCreditAdapter</span> <span class="tok-kw">implements</span> <span class="tok-typ">CreditCheckPort</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">LegacySoapClient</span> soapClient;
+
+    <span class="tok-kw">public</span> <span class="tok-typ">LegacyErpCreditAdapter</span>(<span class="tok-typ">LegacySoapClient</span> soapClient) { <span class="tok-kw">this</span>.soapClient = soapClient; }
+
+    <span class="tok-ann">@Override</span>
+    <span class="tok-kw">public</span> <span class="tok-typ">CreditDecision</span> evaluate(<span class="tok-typ">String</span> customerId, <span class="tok-typ">BigDecimal</span> amount) {
+        <span class="tok-kw">var</span> raw = soapClient.fetchZCredStatus(customerId, amount.movePointRight(<span class="tok-num">2</span>).longValueExact());
+        <span class="tok-kw">return switch</span> (raw.statusCode()) {
+            <span class="tok-kw">case</span> <span class="tok-str">"00"</span> -&gt; <span class="tok-typ">CreditDecision</span>.approved();
+            <span class="tok-kw">case</span> <span class="tok-str">"51"</span> -&gt; <span class="tok-typ">CreditDecision</span>.rejected(<span class="tok-str">"INSUFFICIENT_CREDIT"</span>);
+            <span class="tok-kw">default</span>   -&gt; <span class="tok-typ">CreditDecision</span>.manualReview(<span class="tok-str">"ERP_CODE_"</span> + raw.statusCode());
+        };
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c2-t5"><code>resilience4j:
+  circuitbreaker:
+    instances:
+      riskService:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 50
+        minimumNumberOfCalls: 20
+        failureRateThreshold: 50
+        slowCallDurationThreshold: 250ms
+        slowCallRateThreshold: 75
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 5
+  retry:
+    instances:
+      riskService:
+        maxAttempts: 3
+        waitDuration: 100ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        enableRandomizedWait: true
+        randomizedWaitFactor: 0.5
+  bulkhead:
+    instances:
+      riskService:
+        maxConcurrentCalls: 64
+        maxWaitDuration: 15ms</code></pre>
+            </div>
+
+            <h2 id="ch2-6">2.6 Interactive Architecture Diagram: Microservices Call Graph &amp; Saga Flow</h2>
+            <div class="diagram-card" data-diagram="ch2">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">Interactive Blueprint &mdash; Click Any Node for Resilience &amp; Timeout Budget</span>
+                <span class="text-[11px] text-slate-400">Total Request Budget: 800ms</span>
+              </div>
+              <svg viewBox="0 0 840 310" xmlns="http://www.w3.org/2000/svg">
+                <g class="svg-node" data-inspect="Edge Gateway (Envoy / K8s Gateway API): Terminates TLS, validates OAuth2 JWT, enforces 800ms top-level deadline, and injects W3C traceparent header.">
+                  <rect x="270" y="14" width="300" height="46" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+                  <text x="420" y="34" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="700">K8s Gateway API / Envoy Edge</text>
+                  <text x="420" y="49" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono">Deadline: 800ms &bull; JWT &rarr; mTLS</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Order Saga Orchestrator: Runs Java 25 Virtual Threads + Sealed SagaState machine. Writes Outbox rows atomically; calls Risk (200ms budget) and Payment (350ms budget).">
+                  <rect x="30" y="96" width="220" height="84" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="1.8"/>
+                  <text x="140" y="118" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">Order Service (Saga)</text>
+                  <text x="140" y="138" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-family="JetBrains Mono">CB: CLOSED &bull; Bulkhead: 64</text>
+                  <text x="140" y="156" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">Outbox + Semantic Lock</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Risk & Fraud Service: Stateless gRPC HTTP/2 server. 200ms deadline budget. Fallback degrades gracefully to MANUAL_REVIEW if Circuit Breaker opens.">
+                  <rect x="310" y="96" width="220" height="84" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.8"/>
+                  <text x="420" y="118" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">Risk Service (gRPC)</text>
+                  <text x="420" y="138" text-anchor="middle" fill="#34d399" font-size="9.5" font-family="JetBrains Mono">Budget: 200ms &bull; p99: 14ms</text>
+                  <text x="420" y="156" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">L7 Envoy Balanced</text>
+                </g>
+
+                <g class="svg-node" data-inspect="Payment Service (Pivot): Executes idempotent PSP capture with 350ms budget. On decline, triggers Inventory Release compensating transaction.">
+                  <rect x="590" y="96" width="220" height="84" rx="8" fill="#111827" stroke="#f43f5e" stroke-width="1.8"/>
+                  <text x="700" y="118" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700">Payment Service (Pivot)</text>
+                  <text x="700" y="138" text-anchor="middle" fill="#fb7185" font-size="9.5" font-family="JetBrains Mono">Budget: 350ms &bull; Idempotent</text>
+                  <text x="700" y="156" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">Compensates on Decline</text>
+                </g>
+
+                <line x1="360" y1="60" x2="170" y2="96" stroke="#38bdf8" stroke-width="1.8" class="flow-dash"/>
+                <line x1="250" y1="138" x2="310" y2="138" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+                <line x1="530" y1="138" x2="590" y2="138" stroke="#f43f5e" stroke-width="2" class="flow-dash"/>
+
+                <g class="svg-node" data-inspect="Apache Kafka 4.2 Event Backbone: Carries Debezium Outbox events, Saga compensations, and Fulfillment triggers with zero synchronous coupling.">
+                  <rect x="30" y="218" width="780" height="44" rx="8" fill="#451a03" stroke="#f59e0b" stroke-width="1.6"/>
+                  <text x="420" y="244" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700" font-family="JetBrains Mono">Apache Kafka 4.2 Backbone &mdash; Outbox CDC + Saga Compensations</text>
+                </g>
+              </svg>
+              <div class="svg-inspector">Click any service or gateway node above to inspect its timeout budget, Circuit Breaker state, and Saga role.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 3: BIDIRECTIONAL MIGRATIONS                             -->
+          <!-- =============================================================== -->
+          <article id="ch-3" class="guide-section prose-codex" data-title="Chapter 3: Bidirectional Migrations" data-short="Bidirectional Migrations" data-time="30 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 03</span>
+              <span class="badge badge-amber">30 MIN READ</span>
+              <span class="badge badge-green">Strangler Fig &bull; Debezium CDC &bull; Consolidation</span>
+            </div>
+            <h1>Bidirectional Migrations: Strangler Fig, CDC &amp; Consolidation</h1>
+            <p class="text-lg text-sec">
+              A Principal Architect treats deployment topology as a <strong>reversible engineering decision</strong>. Whether you are extracting a high-growth domain out of a Modular Monolith or consolidating over-split nanoservices back into a macroservice to slash cloud bills by 70%, you must execute with <strong>zero downtime and mathematically verified data parity</strong>.
+            </p>
+
+            <h2 id="ch3-1">3.1 The 6-Phase Zero-Downtime Strangler Fig Playbook</h2>
+            <ol>
+              <li><strong>In-Place Modularization:</strong> Enforce Spring Modulith boundaries and eliminate cross-module SQL joins <em>inside</em> the monolith first.</li>
+              <li><strong>Schema Decoupling &amp; ACL:</strong> Isolate the target module's tables into a dedicated schema and place a clean Java Port interface in front of it.</li>
+              <li><strong>Data Synchronization via CDC (Never App Dual-Writes):</strong> Application-level dual-writes (<code>dbA.save(); dbB.save();</code>) <em>always</em> drift due to partial crashes, timeouts, and concurrent race conditions. Use <strong>Debezium CDC</strong> to stream PostgreSQL WAL commits reliably.</li>
+              <li><strong>Dark Launch / Shadow Traffic Parity:</strong> Mirror live production reads to the new microservice asynchronously, run a deterministic deep-diff against the monolith's response, and gate cutover on <strong>99.999% parity over 7 consecutive days</strong>.</li>
+              <li><strong>Progressive Read/Write Cutover:</strong> Flip traffic 1% &rarr; 10% &rarr; 50% &rarr; 100% via feature flags or Gateway API weighted routing with instant rollback.</li>
+              <li><strong>Legacy Decommissioning:</strong> Freeze legacy writes, archive old tables, and delete dead code.</li>
+            </ol>
+
+            <h2 id="ch3-2">3.2 Debezium CDC Wire Internals &amp; The WAL Bloat Crash</h2>
+            <p>
+              Debezium connects to PostgreSQL using <code>wal_level=logical</code> and the native <code>pgoutput</code> decoding plugin via a <strong>Logical Replication Slot</strong>. It streams committed row changes directly from the Write-Ahead Log with sub-50ms latency and zero polling load on your tables.
+            </p>
+            <div class="callout callout-pitfall">
+              <div class="callout-badge text-rose-400">[DANGER / PITFALL] &mdash; THE LOW-TRAFFIC WAL BLOAT CRASH</div>
+              <p class="!mb-0 text-sm">
+                PostgreSQL cannot recycle WAL segments until <em>every</em> replication slot advances its LSN. If Debezium monitors a low-traffic table while high-traffic tables churn gigabytes of WAL, the idle slot's LSN never advances—<strong>filling PostgreSQL disk to 100% and crashing the entire database</strong>! Always configure: (1) <code>heartbeat.interval.ms: 10000</code> + <code>heartbeat.action.query</code> updating a tiny heartbeat table, and (2) PostgreSQL <code>max_slot_wal_keep_size = '20GB'</code> as a hard safety circuit breaker.
+              </p>
+            </div>
+
+            <h2 id="ch3-3">3.3 Branch by Abstraction &amp; Shadow Traffic Parity</h2>
+            <p>
+              Place a routing adapter behind your domain Port (e.g., <code>PricingPort</code>). In shadow mode, return the monolith's result synchronously while dispatching the new microservice call on a Virtual Thread, comparing normalized outputs (ignoring volatile UUIDs/timestamps) and incrementing a Micrometer <code>migration.parity.mismatch</code> counter on any divergence.
+            </p>
+
+            <h2 id="ch3-4">3.4 Reverse Migration: Microservices &rarr; Modular Monolith</h2>
+            <p>
+              When tiny services cause lockstep PRs, high cross-AZ AWS data transfer fees, and compounding p99 tail latency, consolidate them safely in 5 steps: (1) Converge JDK 25 / Spring Boot 4.2 BOMs, (2) Hide remote gRPC/HTTP clients behind clean Java Port interfaces, (3) Merge databases into isolated schemas on one PostgreSQL cluster via native <strong>PostgreSQL Logical Replication</strong>, (4) Absorb codebases as Spring Modulith modules with ArchUnit shields intact, (5) Flip feature flags from <code>RemoteGrpcAdapter</code> to <code>InJvmLocalAdapter</code> and decommission redundant K8s deployments.
+            </p>
+
+            <h2 id="ch3-5">3.5 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c3-t1">debezium-outbox-connector.json</button>
+                  <button class="code-tab-btn" data-tab="c3-t2">ShadowParityProxy.java</button>
+                  <button class="code-tab-btn" data-tab="c3-t3">BranchByAbstractionPort.java</button>
+                  <button class="code-tab-btn" data-tab="c3-t4">postgres-logical-replication.sql</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c3-t1"><code>{
+  <span class="tok-key">"name"</span>: <span class="tok-str">"orders-outbox-cdc"</span>,
+  <span class="tok-key">"config"</span>: {
+    <span class="tok-key">"connector.class"</span>: <span class="tok-str">"io.debezium.connector.postgresql.PostgresConnector"</span>,
+    <span class="tok-key">"plugin.name"</span>: <span class="tok-str">"pgoutput"</span>,
+    <span class="tok-key">"slot.name"</span>: <span class="tok-str">"debezium_orders_outbox"</span>,
+    <span class="tok-key">"table.include.list"</span>: <span class="tok-str">"orders.outbox_events,orders.debezium_heartbeat"</span>,
+    <span class="tok-key">"heartbeat.interval.ms"</span>: <span class="tok-str">"10000"</span>,
+    <span class="tok-key">"heartbeat.action.query"</span>: <span class="tok-str">"UPDATE orders.debezium_heartbeat SET ts = NOW();"</span>,
+    <span class="tok-key">"tombstones.on.delete"</span>: <span class="tok-str">"false"</span>,
+    <span class="tok-key">"transforms"</span>: <span class="tok-str">"outbox"</span>,
+    <span class="tok-key">"transforms.outbox.type"</span>: <span class="tok-str">"io.debezium.transforms.outbox.EventRouter"</span>,
+    <span class="tok-key">"transforms.outbox.table.field.event.key"</span>: <span class="tok-str">"aggregate_id"</span>,
+    <span class="tok-key">"transforms.outbox.route.topic.replacement"</span>: <span class="tok-str">"commerce.${routedByValue}.events"</span>
+  }
+}</code></pre>
+<pre class="code-panel" data-panel="c3-t2"><code><span class="tok-kw">package</span> com.acme.migration;
+
+<span class="tok-kw">import</span> io.micrometer.core.instrument.MeterRegistry;
+<span class="tok-kw">import</span> java.util.Objects;
+<span class="tok-kw">import</span> java.util.concurrent.Executor;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">ShadowParityProxy</span> <span class="tok-kw">implements</span> <span class="tok-typ">PricingPort</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">PricingPort</span> monolith;
+    <span class="tok-kw">private final</span> <span class="tok-typ">PricingPort</span> candidate;
+    <span class="tok-kw">private final</span> <span class="tok-typ">Executor</span> vtExecutor;
+    <span class="tok-kw">private final</span> <span class="tok-typ">MeterRegistry</span> meters;
+
+    <span class="tok-ann">@Override</span>
+    <span class="tok-kw">public</span> <span class="tok-typ">Quote</span> calculate(<span class="tok-typ">QuoteRequest</span> req) {
+        <span class="tok-typ">Quote</span> primary = monolith.calculate(req);
+        vtExecutor.execute(() -&gt; {
+            <span class="tok-kw">try</span> {
+                <span class="tok-typ">Quote</span> shadow = candidate.calculate(req);
+                <span class="tok-kw">if</span> (!<span class="tok-typ">Objects</span>.equals(primary.normalized(), shadow.normalized())) {
+                    meters.counter(<span class="tok-str">"migration.parity.mismatch"</span>, <span class="tok-str">"domain"</span>, <span class="tok-str">"pricing"</span>).increment();
+                } <span class="tok-kw">else</span> {
+                    meters.counter(<span class="tok-str">"migration.parity.match"</span>, <span class="tok-str">"domain"</span>, <span class="tok-str">"pricing"</span>).increment();
+                }
+            } <span class="tok-kw">catch</span> (<span class="tok-typ">Exception</span> e) {
+                meters.counter(<span class="tok-str">"migration.parity.error"</span>, <span class="tok-str">"domain"</span>, <span class="tok-str">"pricing"</span>).increment();
+            }
+        });
+        <span class="tok-kw">return</span> primary; <span class="tok-com">// Zero user impact during dark launch</span>
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c3-t3"><code><span class="tok-kw">package</span> com.acme.migration;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">BranchByAbstractionPricingAdapter</span> <span class="tok-kw">implements</span> <span class="tok-typ">PricingPort</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">PricingPort</span> inJvmModulith;
+    <span class="tok-kw">private final</span> <span class="tok-typ">PricingPort</span> remoteGrpcService;
+    <span class="tok-kw">private final</span> <span class="tok-typ">FeatureFlags</span> flags;
+
+    <span class="tok-ann">@Override</span>
+    <span class="tok-kw">public</span> <span class="tok-typ">Quote</span> calculate(<span class="tok-typ">QuoteRequest</span> req) {
+        <span class="tok-com">// Works in BOTH directions: extraction OR consolidation!</span>
+        <span class="tok-kw">return</span> flags.isEnabled(<span class="tok-str">"pricing.route-remote-grpc"</span>, req.customerId())
+            ? remoteGrpcService.calculate(req)
+            : inJvmModulith.calculate(req);
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c3-t4"><code><span class="tok-com">-- Reverse Migration: Zero-Downtime DB Consolidation via PG Logical Replication</span>
+<span class="tok-com">-- 1. On Source Microservice DB (pricing_db):</span>
+<span class="tok-kw">CREATE PUBLICATION</span> pub_pricing_consolidate <span class="tok-kw">FOR TABLES IN SCHEMA</span> pricing;
+
+<span class="tok-com">-- 2. On Target Modular Monolith DB (commerce_db):</span>
+<span class="tok-kw">CREATE SCHEMA IF NOT EXISTS</span> pricing;
+<span class="tok-kw">CREATE SUBSCRIPTION</span> sub_pricing_consolidate
+    <span class="tok-kw">CONNECTION</span> <span class="tok-str">'host=pricing-db.internal port=5432 dbname=pricing_db user=repl_user'</span>
+    <span class="tok-kw">PUBLICATION</span> pub_pricing_consolidate;
+
+<span class="tok-com">-- 3. Once pg_stat_subscription lag = 0 bytes: flip feature flag, drop subscription.</span></code></pre>
+            </div>
+
+            <h2 id="ch3-6">3.6 Interactive Architecture Diagram: Forward Extraction vs Reverse Consolidation</h2>
+            <div class="diagram-card" data-diagram="ch3">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                <div class="flex gap-2">
+                  <button class="ch3-mode-btn px-3 py-1 rounded text-xs font-mono font-bold bg-sky-500 text-slate-950" data-mode="forward">Forward: Strangler Fig + CDC</button>
+                  <button class="ch3-mode-btn px-3 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-300" data-mode="reverse">Reverse: Consolidation</button>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-300">
+                  <span>Traffic Split:</span>
+                  <input id="ch3-split-slider" type="range" min="0" max="100" value="25" class="w-28 accent-sky-400" />
+                  <span id="ch3-split-val" class="text-sky-400 font-bold">25% New</span>
+                </div>
+              </div>
+              <svg viewBox="0 0 840 200" xmlns="http://www.w3.org/2000/svg">
+                <g class="svg-node" data-inspect="Routing Facade / Gateway API: Splits live traffic dynamically based on the slider (0% -> 100%) with instant rollback.">
+                  <rect x="20" y="62" width="160" height="76" rx="8" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/>
+                  <text x="100" y="95" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="700">Strangler Router</text>
+                  <text id="ch3-svg-mode" x="100" y="116" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono">Mode: Extraction</text>
+                </g>
+                <g class="svg-node" data-inspect="Legacy / Source Runtime: Receives remaining traffic while CDC streams committed WAL rows continuously.">
+                  <rect x="260" y="20" width="210" height="64" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/>
+                  <text x="365" y="47" text-anchor="middle" fill="#fbbf24" font-size="11.5" font-weight="700">Source Runtime</text>
+                  <text id="ch3-old-pct" x="365" y="66" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono">75% Traffic</text>
+                </g>
+                <g class="svg-node" data-inspect="Target Runtime (Extracted Microservice or Consolidated Modulith): Verified via Shadow Parity before cutover.">
+                  <rect x="260" y="116" width="210" height="64" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.6"/>
+                  <text x="365" y="143" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">Target Runtime</text>
+                  <text id="ch3-new-pct" x="365" y="162" text-anchor="middle" fill="#cbd5e1" font-size="10" font-family="JetBrains Mono">25% Traffic</text>
+                </g>
+                <g class="svg-node" data-inspect="Debezium CDC / PG Logical Replication: Keeps source and target databases in sub-50ms sync with zero application dual-writes.">
+                  <rect x="550" y="55" width="265" height="90" rx="8" fill="#1e1b4b" stroke="#818cf8" stroke-width="1.8"/>
+                  <text x="682" y="88" text-anchor="middle" fill="#c7d2fe" font-size="11.5" font-weight="700">Debezium / Logical Repl.</text>
+                  <text x="682" y="109" text-anchor="middle" fill="#a5b4fc" font-size="9.5" font-family="JetBrains Mono">WAL Sync + Heartbeat Guard</text>
+                  <text x="682" y="128" text-anchor="middle" fill="#34d399" font-size="9.5" font-family="JetBrains Mono">Parity: 99.999%</text>
+                </g>
+                <line x1="180" y1="85" x2="260" y2="52" stroke="#f59e0b" stroke-width="2" class="flow-dash"/>
+                <line x1="180" y1="115" x2="260" y2="148" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+                <line x1="470" y1="52" x2="550" y2="85" stroke="#818cf8" stroke-width="2" class="flow-dash"/>
+                <line x1="550" y1="120" x2="470" y2="148" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+              </svg>
+              <div class="svg-inspector">Toggle between Forward Extraction and Reverse Consolidation, drag the traffic slider, or click any component.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 4: HIGH-PERFORMANCE gRPC & PROTOBUF                     -->
+          <!-- =============================================================== -->
+          <article id="ch-4" class="guide-section prose-codex" data-title="Chapter 4: High-Performance gRPC & Protobuf" data-short="gRPC & Protobuf" data-time="35 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 04</span>
+              <span class="badge badge-amber">35 MIN READ</span>
+              <span class="badge badge-green">HTTP/2 &bull; Protobuf v3 &bull; Backpressure &bull; K8s L7</span>
+            </div>
+            <h1>High-Performance gRPC &amp; Protobuf: Wire Internals to Production</h1>
+            <p class="text-lg text-sec">
+              For East-West service-to-service RPCs, gRPC over HTTP/2 delivers <strong>5&ndash;10x lower serialization CPU</strong> than JSON, full-duplex binary multiplexing over a single TCP socket, and compile-time contract safety. Mastering gRPC in production requires understanding HTTP/2 framing, Protobuf wire math, manual streaming backpressure, and the notorious Kubernetes L4 load-balancing trap.
+            </p>
+
+            <h2 id="ch4-1">4.1 HTTP/2 Framing, Multiplexing &amp; Wire Mechanics</h2>
+            <p>
+              HTTP/1.1 forces connection pools (dozens of TCP sockets per peer) because only one request can be in flight per connection. HTTP/2 splits every RPC into binary frames (<code>HEADERS</code>, <code>DATA</code>, <code>WINDOW_UPDATE</code>, <code>PING</code>, <code>GOAWAY</code>) tagged with a 31-bit Stream ID, interleaving hundreds of concurrent RPCs over <strong>one TCP connection</strong> with HPACK header compression. Watch <code>MAX_CONCURRENT_STREAMS</code> (typically 100&ndash;1000): exceeding it queues streams client-side.
+            </p>
+
+            <h2 id="ch4-2">4.2 Protobuf Binary Encoding, Schema Evolution &amp; Financial Precision</h2>
+            <p>
+              Every Protobuf field is prefixed by a Varint tag computed as <code>(field_number &lt;&lt; 3) | wire_type</code>. Field numbers <strong>1 through 15</strong> fit in a single byte—reserve them for your hottest fields. Use <code>sint32</code>/<code>sint64</code> (ZigZag encoding) for fields that can be negative (a negative <code>int32</code> costs 10 bytes on the wire!).
+            </p>
+            <div class="callout callout-pitfall">
+              <div class="callout-badge text-rose-400">[DANGER / PITFALL] &mdash; NEVER USE double OR float FOR MONEY</div>
+              <p class="!mb-0 text-sm">
+                IEEE-754 binary floating-point cannot represent <code>0.10</code> exactly, causing silent penny drift in ledgers. Model money using integer <code>int64 units</code> + <code>int32 nanos</code> (Google's <code>google.type.Money</code>) or scaled <code>int64 minor_units</code> + ISO-4217 currency code. Always enforce <code>buf lint</code> and <code>buf breaking</code> in CI, and mark deleted tags <code>reserved</code> forever.
+              </p>
+            </div>
+
+            <h2 id="ch4-3">4.3 The 4 Streaming Patterns &amp; Manual Backpressure Control</h2>
+            <p>
+              In gRPC Server Streaming, calling <code>responseObserver.onNext()</code> in a tight loop without checking flow control buffers unbounded messages in Netty's off-heap write queue when a client is slow—triggering <strong><code>OutOfMemoryError: Direct buffer memory</code></strong>. Cast to <code>ServerCallStreamObserver</code> and drive emission via <code>isReady()</code> and <code>setOnReadyHandler(...)</code>.
+            </p>
+
+            <h2 id="ch4-4">4.4 Deadlines, Cancellation &amp; Rich Error Models</h2>
+            <p>
+              Always attach <code>stub.withDeadlineAfter(300, MILLISECONDS)</code> on every RPC. gRPC transmits the remaining budget in the <code>grpc-timeout</code> header and automatically decrements it across downstream hops. Check <code>Context.current().isCancelled()</code> inside long loops, and pack structured domain errors using <code>com.google.rpc.Status</code> + <code>ErrorInfo</code>.
+            </p>
+
+            <h2 id="ch4-5">4.5 The Kubernetes L4 Load-Balancing Trap</h2>
+            <p>
+              Standard Kubernetes <code>ClusterIP</code> Services load-balance at <strong>L4 (TCP connection level)</strong>. Because gRPC opens a single persistent HTTP/2 connection, <strong>100% of RPCs from a client pod get pinned to 1 backend pod</strong> even when HPA scales to 20 replicas!
+            </p>
+            <div class="table-wrap">
+              <table class="codex-table">
+                <thead>
+                  <tr>
+                    <th>Solution</th>
+                    <th>How It Works</th>
+                    <th>Trade-Off</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Headless Service + Client <code>round_robin</code></strong></td>
+                    <td><code>clusterIP: None</code> returns all pod IPs via DNS; gRPC client balances per-RPC.</td>
+                    <td>Zero proxy hops; DNS TTL lag during rapid scale-up.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>L7 Envoy / Gateway API / Mesh</strong></td>
+                    <td>Envoy terminates HTTP/2 and routes individual streams across pods.</td>
+                    <td>Best observability &amp; canary weights; +1ms proxy hop.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Proxyless gRPC xDS</strong></td>
+                    <td>Client connects to Istio/Envoy control plane via <code>xds:///</code> directly.</td>
+                    <td>Zero sidecar overhead + instant endpoint updates; complex setup.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Server <code>maxConnectionAge</code></strong></td>
+                    <td>Server sends graceful <code>GOAWAY</code> every 5m forcing reconnects.</td>
+                    <td>Safety net only—combine with L7 or client-side LB.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 id="ch4-6">4.6 Netty Tuning &amp; Keepalive Pitfalls</h2>
+            <p>
+              <strong>Never block Netty EventLoop threads</strong> with JDBC or synchronous I/O—configure your gRPC server with <code>executor(Executors.newVirtualThreadPerTaskExecutor())</code>. Align client <code>keepAliveTime</code> (e.g., 30s) with server <code>permitKeepAliveTime</code> (e.g., 20s), or the server will violently terminate the channel with <code>ENHANCE_YOUR_CALM (too_many_pings)</code>.
+            </p>
+
+            <h2 id="ch4-7">4.7 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c4-t1">order_execution.proto</button>
+                  <button class="code-tab-btn" data-tab="c4-t2">BackpressureMarketDataService.java</button>
+                  <button class="code-tab-btn" data-tab="c4-t3">ResilientGrpcClientConfig.java</button>
+                  <button class="code-tab-btn" data-tab="c4-t4">RichGrpcErrorHandler.java</button>
+                  <button class="code-tab-btn" data-tab="c4-t5">k8s-grpc-lb.yaml</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c4-t1"><code>syntax = <span class="tok-str">"proto3"</span>;
+package acme.execution.v1;
+
+option java_multiple_files = <span class="tok-kw">true</span>;
+option java_package = <span class="tok-str">"com.acme.execution.v1"</span>;
+
+message <span class="tok-typ">Money</span> {
+  string currency_code = <span class="tok-num">1</span>; <span class="tok-com">// ISO-4217 e.g. "USD"</span>
+  int64 units = <span class="tok-num">2</span>;          <span class="tok-com">// Whole currency units</span>
+  int32 nanos = <span class="tok-num">3</span>;          <span class="tok-com">// 10^-9 fractional units (exact precision!)</span>
+}
+
+enum <span class="tok-typ">Side</span> {
+  SIDE_UNSPECIFIED = <span class="tok-num">0</span>;
+  SIDE_BUY = <span class="tok-num">1</span>;
+  SIDE_SELL = <span class="tok-num">2</span>;
+}
+
+message <span class="tok-typ">OrderRequest</span> {
+  reserved <span class="tok-num">4</span>;
+  reserved <span class="tok-str">"legacy_price_double"</span>;
+  string order_id = <span class="tok-num">1</span>;
+  string symbol = <span class="tok-num">2</span>;
+  <span class="tok-typ">Side</span> side = <span class="tok-num">3</span>;
+  <span class="tok-typ">Money</span> limit_price = <span class="tok-num">5</span>;
+}
+
+service <span class="tok-typ">ExecutionService</span> {
+  rpc <span class="tok-typ">SubmitOrder</span>(<span class="tok-typ">OrderRequest</span>) returns (<span class="tok-typ">OrderAck</span>);
+  rpc <span class="tok-typ">StreamTicks</span>(<span class="tok-typ">TickFilter</span>) returns (stream <span class="tok-typ">MarketTick</span>);
+}</code></pre>
+<pre class="code-panel" data-panel="c4-t2"><code><span class="tok-kw">package</span> com.acme.execution.grpc;
+
+<span class="tok-kw">import</span> io.grpc.Context;
+<span class="tok-kw">import</span> io.grpc.stub.ServerCallStreamObserver;
+<span class="tok-kw">import</span> io.grpc.stub.StreamObserver;
+<span class="tok-kw">import</span> java.util.Iterator;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">BackpressureMarketDataService</span> <span class="tok-kw">extends</span> <span class="tok-typ">ExecutionServiceGrpc.ExecutionServiceImplBase</span> {
+
+    <span class="tok-ann">@Override</span>
+    <span class="tok-kw">public void</span> streamTicks(<span class="tok-typ">TickFilter</span> req, <span class="tok-typ">StreamObserver</span>&lt;<span class="tok-typ">MarketTick</span>&gt; raw) {
+        <span class="tok-kw">var</span> observer = (<span class="tok-typ">ServerCallStreamObserver</span>&lt;<span class="tok-typ">MarketTick</span>&gt;) raw;
+        <span class="tok-typ">Iterator</span>&lt;<span class="tok-typ">MarketTick</span>&gt; ticks = tickFeed.iteratorFor(req.getSymbol());
+
+        <span class="tok-com">// Pull-based backpressure: emit ONLY when client TCP buffer is ready</span>
+        observer.setOnReadyHandler(() -&gt; {
+            <span class="tok-kw">while</span> (observer.isReady() &amp;&amp; !<span class="tok-typ">Context</span>.current().isCancelled() &amp;&amp; ticks.hasNext()) {
+                observer.onNext(ticks.next());
+            }
+            <span class="tok-kw">if</span> (!ticks.hasNext() &amp;&amp; !<span class="tok-typ">Context</span>.current().isCancelled()) {
+                observer.onCompleted();
+            }
+        });
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c4-t3"><code><span class="tok-kw">package</span> com.acme.execution.client;
+
+<span class="tok-kw">import</span> io.grpc.ManagedChannel;
+<span class="tok-kw">import</span> io.grpc.ManagedChannelBuilder;
+<span class="tok-kw">import</span> java.util.concurrent.Executors;
+<span class="tok-kw">import</span> java.util.concurrent.TimeUnit;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">ResilientGrpcClientConfig</span> {
+    <span class="tok-kw">public</span> <span class="tok-typ">ManagedChannel</span> executionChannel() {
+        <span class="tok-kw">return</span> <span class="tok-typ">ManagedChannelBuilder</span>.forTarget(<span class="tok-str">"dns:///execution-headless.prod.svc.cluster.local:9090"</span>)
+            .defaultLoadBalancingPolicy(<span class="tok-str">"round_robin"</span>)
+            .keepAliveTime(<span class="tok-num">30</span>, <span class="tok-typ">TimeUnit</span>.SECONDS)
+            .keepAliveTimeout(<span class="tok-num">10</span>, <span class="tok-typ">TimeUnit</span>.SECONDS)
+            .keepAliveWithoutCalls(<span class="tok-kw">true</span>)
+            .executor(<span class="tok-typ">Executors</span>.newVirtualThreadPerTaskExecutor())
+            .build();
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c4-t4"><code><span class="tok-kw">package</span> com.acme.execution.grpc;
+
+<span class="tok-kw">import</span> com.google.protobuf.Any;
+<span class="tok-kw">import</span> com.google.rpc.Code;
+<span class="tok-kw">import</span> com.google.rpc.ErrorInfo;
+<span class="tok-kw">import</span> com.google.rpc.Status;
+<span class="tok-kw">import</span> io.grpc.StatusRuntimeException;
+<span class="tok-kw">import</span> io.grpc.protobuf.StatusProto;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">RichGrpcErrorHandler</span> {
+    <span class="tok-kw">public static</span> <span class="tok-typ">StatusRuntimeException</span> insufficientFunds(<span class="tok-typ">String</span> accountId) {
+        <span class="tok-kw">var</span> info = <span class="tok-typ">ErrorInfo</span>.newBuilder()
+            .setReason(<span class="tok-str">"INSUFFICIENT_FUNDS"</span>)
+            .setDomain(<span class="tok-str">"execution.acme.com"</span>)
+            .putMetadata(<span class="tok-str">"account_id"</span>, accountId)
+            .build();
+        <span class="tok-kw">var</span> status = <span class="tok-typ">Status</span>.newBuilder()
+            .setCode(<span class="tok-typ">Code</span>.FAILED_PRECONDITION_VALUE)
+            .setMessage(<span class="tok-str">"Account balance too low for limit order"</span>)
+            .addDetails(<span class="tok-typ">Any</span>.pack(info))
+            .build();
+        <span class="tok-kw">return</span> <span class="tok-typ">StatusProto</span>.toStatusRuntimeException(status);
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c4-t5"><code><span class="tok-com"># Option A: Headless Service for Client-Side round_robin</span>
+apiVersion: v1
+kind: Service
+metadata:
+  name: execution-headless
+spec:
+  clusterIP: None
+  selector: { app: execution-service }
+  ports: [{ name: grpc, port: 9090, targetPort: 9090 }]
+---
+<span class="tok-com"># Option B: Kubernetes Gateway API v1 L7 GRPCRoute</span>
+apiVersion: gateway.networking.k8s.io/v1
+kind: GRPCRoute
+metadata:
+  name: execution-l7-route
+spec:
+  parentRefs: [{ name: internal-envoy-gateway }]
+  rules:
+    - backendRefs:
+        - name: execution-service
+          port: 9090
+          weight: 100</code></pre>
+            </div>
+
+            <h2 id="ch4-8">4.8 Interactive Architecture Diagram: The K8s L4 Pinning Trap vs L7 Balancing</h2>
+            <div class="diagram-card" data-diagram="ch4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-rose-400 font-bold">Interactive Comparison &mdash; Click Any Pod to Inspect Load</span>
+                <span class="text-[11px] text-slate-400">HTTP/2 Multiplexing</span>
+              </div>
+              <svg viewBox="0 0 840 205" xmlns="http://www.w3.org/2000/svg">
+                <rect x="14" y="14" width="395" height="178" rx="10" fill="#180d14" stroke="#f43f5e" stroke-width="1.5"/>
+                <text x="28" y="36" fill="#fda4af" font-size="11" font-weight="700" font-family="JetBrains Mono">BROKEN: K8s ClusterIP (L4 TCP Pinning)</text>
+                <g class="svg-node" data-inspect="Client Pod: Opens 1 persistent HTTP/2 TCP socket. kube-proxy routes that socket to Pod 1 forever.">
+                  <rect x="28" y="78" width="90" height="48" rx="6" fill="#1e293b" stroke="#94a3b8"/>
+                  <text x="73" y="106" text-anchor="middle" fill="#f1f5f9" font-size="10.5" font-weight="600">Client Pod</text>
+                </g>
+                <line x1="118" y1="102" x2="282" y2="64" stroke="#f43f5e" stroke-width="3" class="flow-dash"/>
+                <g class="svg-node" data-inspect="Pod 1 (HOT): Receives 100% of all multiplexed RPCs (10,000 RPS), hits 100% CPU & OOMs while Pods 2 & 3 sit idle.">
+                  <rect x="282" y="46" width="110" height="36" rx="5" fill="#4c0519" stroke="#f43f5e"/>
+                  <text x="337" y="68" text-anchor="middle" fill="#fecdd3" font-size="10" font-family="JetBrains Mono">Pod 1 (100%)</text>
+                </g>
+                <g class="svg-node" data-inspect="Pod 2 (IDLE): 0% CPU. HPA keeps adding pods, but none receive traffic from existing HTTP/2 channels.">
+                  <rect x="282" y="92" width="110" height="36" rx="5" fill="#1e293b" stroke="#475569" opacity="0.55"/>
+                  <text x="337" y="114" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">Pod 2 (0%)</text>
+                </g>
+                <rect x="282" y="138" width="110" height="36" rx="5" fill="#1e293b" stroke="#475569" opacity="0.55"/>
+                <text x="337" y="160" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">Pod 3 (0%)</text>
+
+                <rect x="430" y="14" width="396" height="178" rx="10" fill="#071a15" stroke="#10b981" stroke-width="1.5"/>
+                <text x="444" y="36" fill="#6ee7b7" font-size="11" font-weight="700" font-family="JetBrains Mono">FIXED: L7 Envoy / GRPCRoute or xDS</text>
+                <g class="svg-node" data-inspect="Client Pod: Sends multiplexed HTTP/2 streams to L7 Envoy Gateway or uses client-side round_robin.">
+                  <rect x="444" y="78" width="84" height="48" rx="6" fill="#1e293b" stroke="#10b981"/>
+                  <text x="486" y="106" text-anchor="middle" fill="#f1f5f9" font-size="10.5" font-weight="600">Client</text>
+                </g>
+                <g class="svg-node" data-inspect="L7 Envoy Proxy: Inspects individual HTTP/2 streams and distributes every RPC evenly across all healthy pods.">
+                  <rect x="556" y="74" width="96" height="56" rx="6" fill="#064e3b" stroke="#10b981"/>
+                  <text x="604" y="99" text-anchor="middle" fill="#d1fae5" font-size="10.5" font-weight="700">L7 Envoy</text>
+                  <text x="604" y="115" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="JetBrains Mono">Per-RPC LB</text>
+                </g>
+                <line x1="528" y1="102" x2="556" y2="102" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+                <line x1="652" y1="90" x2="700" y2="64" stroke="#10b981" stroke-width="1.8" class="flow-dash"/>
+                <line x1="652" y1="102" x2="700" y2="110" stroke="#10b981" stroke-width="1.8" class="flow-dash"/>
+                <line x1="652" y1="116" x2="700" y2="156" stroke="#10b981" stroke-width="1.8" class="flow-dash"/>
+                <rect x="700" y="46" width="110" height="36" rx="5" fill="#064e3b" stroke="#10b981"/>
+                <text x="755" y="68" text-anchor="middle" fill="#d1fae5" font-size="10" font-family="JetBrains Mono">Pod 1 (33%)</text>
+                <rect x="700" y="92" width="110" height="36" rx="5" fill="#064e3b" stroke="#10b981"/>
+                <text x="755" y="114" text-anchor="middle" fill="#d1fae5" font-size="10" font-family="JetBrains Mono">Pod 2 (33%)</text>
+                <rect x="700" y="138" width="110" height="36" rx="5" fill="#064e3b" stroke="#10b981"/>
+                <text x="755" y="160" text-anchor="middle" fill="#d1fae5" font-size="10" font-family="JetBrains Mono">Pod 3 (33%)</text>
+              </svg>
+              <div class="svg-inspector">Click any pod or proxy above to inspect HTTP/2 connection pinning vs L7 stream balancing.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 5: APACHE KAFKA MASTERY                                 -->
+          <!-- =============================================================== -->
+          <article id="ch-5" class="guide-section prose-codex" data-title="Chapter 5: Apache Kafka Mastery" data-short="Apache Kafka 4.2" data-time="35 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 05</span>
+              <span class="badge badge-amber">35 MIN READ</span>
+              <span class="badge badge-green">KRaft &bull; KIP-848 &bull; KIP-932 &bull; EOS</span>
+            </div>
+            <h1>Apache Kafka Mastery: Internals, EOS &amp; High-Throughput Patterns</h1>
+            <p class="text-lg text-sec">
+              Apache Kafka 4.2 completely removes ZooKeeper in favor of <strong>KRaft</strong>, introduces broker-driven zero-pause rebalancing via <strong>KIP-848</strong>, and unlocks true queue semantics via <strong>KIP-932 Share Groups</strong>. Operating Kafka at scale demands mastery of OS Page Cache zero-copy mechanics, durability math, and non-blocking retry topologies.
+            </p>
+
+            <h2 id="ch5-1">5.1 Broker Storage Internals, Zero-Copy &amp; KRaft Architecture</h2>
+            <p>
+              Kafka achieves millions of messages/sec by writing sequentially to append-only log segments (<code>.log</code>, <code>.index</code>, <code>.timeindex</code>) and transferring bytes directly from the Linux <strong>OS Page Cache</strong> to the NIC via the <code>sendfile()</code> syscall—bypassing the JVM heap entirely. Therefore, cap Kafka broker JVM heap at <strong>6&ndash;8 GB</strong> and give the remaining 56+ GB of RAM to the OS Page Cache.
+            </p>
+
+            <h2 id="ch5-2">5.2 Producer Internals, Durability Math &amp; Transactions</h2>
+            <div class="formula-box">
+              Golden Durability Formula:  replication.factor = 3  &and;  min.insync.replicas = 2  &and;  acks = all  &and;  unclean.leader.election.enable = false
+            </div>
+            <p>
+              This configuration tolerates 1 broker crash with <strong>zero acknowledged data loss</strong>. Combine <code>enable.idempotence=true</code> (PID + Epoch + Sequence Number) with <code>max.in.flight.requests.per.connection=5</code> to get high throughput <em>and</em> strict per-partition ordering. Tune <code>linger.ms=10..20</code>, <code>batch.size=65536</code>, and <code>compression.type=zstd</code> (best compression ratio) or <code>lz4</code> (lowest CPU).
+            </p>
+
+            <h2 id="ch5-3">5.3 Consumer Groups, KIP-848 &amp; KIP-932 (Queues for Kafka)</h2>
+            <ul>
+              <li><strong>KIP-848 (Next-Gen Rebalance Protocol):</strong> Moves assignment calculation to the broker, eliminating stop-the-world rebalance pauses when pods roll out.</li>
+              <li><strong>KIP-932 Share Groups:</strong> Breaks the historic "1 partition = max 1 consumer" ceiling by allowing N workers to pull records from the <em>same</em> partition with per-record locks (<code>ACCEPT</code> / <code>RELEASE</code> / <code>REJECT</code>). Ideal for independent work queues (PDF rendering, emails).</li>
+              <li><strong>The <code>max.poll.interval.ms</code> Death Spiral:</strong> If processing <code>max.poll.records</code> (default 500) takes longer than <code>max.poll.interval.ms</code> (default 5m), the broker evicts the consumer, triggers a rebalance, and re-delivers the exact same slow batch to another pod—crashing the whole group in a loop! Keep <code>max.poll.records * avg_process_ms &lt; 0.5 * max.poll.interval.ms</code>.</li>
+            </ul>
+
+            <h2 id="ch5-4">5.4 Poison Pills, Non-Blocking Retries &amp; Dead Letter Architecture</h2>
+            <p>
+              Wrap deserializers in Spring Kafka's <code>ErrorHandlingDeserializer</code> so malformed bytes never cause infinite partition-blocking loops. For non-strictly-ordered workloads, use <code>@RetryableTopic</code> to route transient failures to delay topics (<code>orders-retry-0</code>, <code>orders-retry-1</code>) and finally a Dead Letter Topic (<code>orders-dlt</code>) without stalling healthy messages behind them.
+            </p>
+
+            <h2 id="ch5-5">5.5 Partitioning Strategy, Hot Keys &amp; Schema Governance</h2>
+            <p>
+              Choose partition count as <code>max(TargetThroughput / SinglePartitionProducerRate, TargetThroughput / SinglePartitionConsumerRate)</code>. Solve "Whale / Celebrity Hot Keys" by salting the key (<code>customerId + "-" + (rand % 10)</code>) and re-aggregating downstream. Enforce <code>BACKWARD_TRANSITIVE</code> compatibility in Schema Registry, and use the <strong>Claim-Check Pattern</strong> (store blob in S3, send URI in Kafka) for payloads &gt;1MB.
+            </p>
+
+            <h2 id="ch5-6">5.6 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c5-t1">KafkaProducerConsumerConfig.java</button>
+                  <button class="code-tab-btn" data-tab="c5-t2">OrderRetryableConsumer.java</button>
+                  <button class="code-tab-btn" data-tab="c5-t3">ExactlyOnceProcessor.java</button>
+                  <button class="code-tab-btn" data-tab="c5-t4">application-kafka.yml</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c5-t1"><code><span class="tok-kw">package</span> com.acme.kafka.config;
+
+<span class="tok-kw">import</span> org.springframework.context.annotation.Bean;
+<span class="tok-kw">import</span> org.springframework.context.annotation.Configuration;
+<span class="tok-kw">import</span> org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
+<span class="tok-kw">import</span> org.springframework.kafka.core.ConsumerFactory;
+<span class="tok-kw">import</span> org.springframework.kafka.listener.ContainerProperties;
+
+<span class="tok-ann">@Configuration</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">KafkaProducerConsumerConfig</span> {
+
+    <span class="tok-ann">@Bean</span>
+    <span class="tok-kw">public</span> <span class="tok-typ">ConcurrentKafkaListenerContainerFactory</span>&lt;<span class="tok-typ">String</span>, <span class="tok-typ">Object</span>&gt; kafkaListenerContainerFactory(
+            <span class="tok-typ">ConsumerFactory</span>&lt;<span class="tok-typ">String</span>, <span class="tok-typ">Object</span>&gt; consumerFactory) {
+        <span class="tok-kw">var</span> factory = <span class="tok-kw">new</span> <span class="tok-typ">ConcurrentKafkaListenerContainerFactory</span>&lt;<span class="tok-typ">String</span>, <span class="tok-typ">Object</span>&gt;();
+        factory.setConsumerFactory(consumerFactory);
+        factory.getContainerProperties().setAckMode(<span class="tok-typ">ContainerProperties.AckMode</span>.MANUAL_IMMEDIATE);
+        factory.getContainerProperties().setObservationEnabled(<span class="tok-kw">true</span>); <span class="tok-com">// W3C OTel Trace Propagation</span>
+        <span class="tok-kw">return</span> factory;
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c5-t2"><code><span class="tok-kw">package</span> com.acme.kafka.consumer;
+
+<span class="tok-kw">import</span> org.springframework.kafka.annotation.DltHandler;
+<span class="tok-kw">import</span> org.springframework.kafka.annotation.KafkaListener;
+<span class="tok-kw">import</span> org.springframework.kafka.annotation.RetryableTopic;
+<span class="tok-kw">import</span> org.springframework.kafka.retrytopic.DltStrategy;
+<span class="tok-kw">import</span> org.springframework.kafka.support.Acknowledgment;
+<span class="tok-kw">import</span> org.springframework.retry.annotation.Backoff;
+<span class="tok-kw">import</span> org.springframework.stereotype.Component;
+
+<span class="tok-ann">@Component</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">OrderRetryableConsumer</span> {
+
+    <span class="tok-ann">@RetryableTopic</span>(
+        attempts = <span class="tok-str">"4"</span>,
+        backoff = <span class="tok-ann">@Backoff</span>(delay = <span class="tok-num">2000</span>, multiplier = <span class="tok-num">3.0</span>),
+        dltStrategy = <span class="tok-typ">DltStrategy</span>.FAIL_ON_ERROR
+    )
+    <span class="tok-ann">@KafkaListener</span>(topics = <span class="tok-str">"commerce.orders.placed"</span>, groupId = <span class="tok-str">"fulfillment-workers"</span>)
+    <span class="tok-kw">public void</span> consume(<span class="tok-typ">OrderPlacedEvent</span> event, <span class="tok-typ">Acknowledgment</span> ack) {
+        fulfillmentService.processIdempotently(event);
+        ack.acknowledge();
+    }
+
+    <span class="tok-ann">@DltHandler</span>
+    <span class="tok-kw">public void</span> onDeadLetter(<span class="tok-typ">OrderPlacedEvent</span> event) {
+        pagerDutyAlerts.raiseDeadLetterAlert(event.orderId());
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c5-t3"><code><span class="tok-kw">package</span> com.acme.kafka.eos;
+
+<span class="tok-kw">import</span> org.springframework.kafka.annotation.KafkaListener;
+<span class="tok-kw">import</span> org.springframework.kafka.core.KafkaTemplate;
+<span class="tok-kw">import</span> org.springframework.stereotype.Component;
+<span class="tok-kw">import</span> org.springframework.transaction.annotation.Transactional;
+
+<span class="tok-com">// Atomic Consume-Transform-Produce (EOS) inside Kafka Transaction</span>
+<span class="tok-ann">@Component</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">ExactlyOnceProcessor</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">KafkaTemplate</span>&lt;<span class="tok-typ">String</span>, <span class="tok-typ">EnrichedOrder</span>&gt; kafka;
+
+    <span class="tok-kw">public</span> <span class="tok-typ">ExactlyOnceProcessor</span>(<span class="tok-typ">KafkaTemplate</span>&lt;<span class="tok-typ">String</span>, <span class="tok-typ">EnrichedOrder</span>&gt; kafka) { <span class="tok-kw">this</span>.kafka = kafka; }
+
+    <span class="tok-ann">@KafkaListener</span>(topics = <span class="tok-str">"orders.raw"</span>, groupId = <span class="tok-str">"order-enricher-eos"</span>)
+    <span class="tok-ann">@Transactional</span>(<span class="tok-str">"kafkaTransactionManager"</span>)
+    <span class="tok-kw">public void</span> transform(<span class="tok-typ">RawOrder</span> raw) {
+        <span class="tok-kw">var</span> enriched = enrich(raw);
+        <span class="tok-com">// Output record AND consumer offset commit atomically!</span>
+        kafka.send(<span class="tok-str">"orders.enriched"</span>, raw.orderId(), enriched);
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c5-t4"><code>spring:
+  kafka:
+    producer:
+      acks: all
+      compression-type: zstd
+      batch-size: 65536
+      properties:
+        enable.idempotence: true
+        linger.ms: 15
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        group.protocol: consumer            # Enables KIP-848 broker-driven rebalancing
+        isolation.level: read_committed
+        max.poll.records: 100
+        max.poll.interval.ms: 300000</code></pre>
+            </div>
+
+            <h2 id="ch5-7">5.7 Interactive Architecture Diagram: Kafka 4.2 KRaft &amp; Retry Pipeline</h2>
+            <div class="diagram-card" data-diagram="ch5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-amber-400 font-bold">Interactive Blueprint &mdash; Click Any Broker or Consumer Stage</span>
+                <span class="text-[11px] text-slate-400">KRaft + KIP-848 + KIP-932</span>
+              </div>
+              <svg viewBox="0 0 840 205" xmlns="http://www.w3.org/2000/svg">
+                <g class="svg-node" data-inspect="Idempotent Producer: acks=all, zstd compression, linger.ms=15. Guarantees zero duplicates and strict per-partition order.">
+                  <rect x="16" y="60" width="145" height="82" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+                  <text x="88" y="92" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">Producer</text>
+                  <text x="88" y="112" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">acks=all &bull; zstd</text>
+                </g>
+                <g class="svg-node" data-inspect="Kafka 4.2 KRaft Cluster: RF=3, min.insync.replicas=2. OS Page Cache + sendfile() zero-copy delivery to consumers.">
+                  <rect x="200" y="34" width="220" height="134" rx="8" fill="#451a03" stroke="#f59e0b" stroke-width="1.8"/>
+                  <text x="310" y="58" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="700">Kafka 4.2 KRaft Cluster</text>
+                  <rect x="218" y="70" width="184" height="22" rx="4" fill="#78350f"/>
+                  <text x="310" y="85" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-family="JetBrains Mono">Partition 0..N (ISR=3)</text>
+                  <rect x="218" y="100" width="184" height="22" rx="4" fill="#78350f"/>
+                  <text x="310" y="115" text-anchor="middle" fill="#fef3c7" font-size="9.5" font-family="JetBrains Mono">OS Page Cache Zero-Copy</text>
+                  <rect x="218" y="130" width="184" height="22" rx="4" fill="#4c0519" stroke="#f43f5e"/>
+                  <text x="310" y="145" text-anchor="middle" fill="#fecdd3" font-size="9.5" font-family="JetBrains Mono">Retry Topics &rarr; DLT</text>
+                </g>
+                <g class="svg-node" data-inspect="KIP-848 Classic Consumer Group: Zero stop-the-world rebalances. Strict per-key ordering for financial ledgers.">
+                  <rect x="465" y="24" width="355" height="68" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.6"/>
+                  <text x="642" y="52" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700">KIP-848 Ordered Consumer Group</text>
+                  <text x="642" y="72" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">1 Consumer / Partition &bull; Manual Ack</text>
+                </g>
+                <g class="svg-node" data-inspect="KIP-932 Share Group: Multiple workers drain the same partition cooperatively with per-record ACCEPT/RELEASE/REJECT locks.">
+                  <rect x="465" y="112" width="355" height="68" rx="8" fill="#111827" stroke="#818cf8" stroke-width="1.6"/>
+                  <text x="642" y="140" text-anchor="middle" fill="#a5b4fc" font-size="11.5" font-weight="700">KIP-932 Share Group (Queue Mode)</text>
+                  <text x="642" y="160" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono">N Workers / Partition &bull; Per-Record Locks</text>
+                </g>
+                <line x1="161" y1="101" x2="200" y2="101" stroke="#38bdf8" stroke-width="2" class="flow-dash"/>
+                <line x1="420" y1="78" x2="465" y2="58" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+                <line x1="420" y1="122" x2="465" y2="146" stroke="#818cf8" stroke-width="2" class="flow-dash"/>
+              </svg>
+              <div class="svg-inspector">Click any stage above to inspect KRaft durability, KIP-848 rebalancing, or KIP-932 Share Groups.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 6: JAVA 25 CONCURRENCY & LOW-LATENCY JVM                -->
+          <!-- =============================================================== -->
+          <article id="ch-6" class="guide-section prose-codex" data-title="Chapter 6: Java 25 Concurrency & JVM Tuning" data-short="Java 25 & JVM Tuning" data-time="35 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 06</span>
+              <span class="badge badge-amber">35 MIN READ</span>
+              <span class="badge badge-green">JEP 491/505/506 &bull; Generational ZGC &bull; Leyden</span>
+            </div>
+            <h1>Java 25 Concurrency, Scaling &amp; Low-Latency JVM Engineering</h1>
+            <p class="text-lg text-sec">
+              Java 25 LTS is a generational leap for backend performance. <strong>JEP 491</strong> eliminates <code>synchronized</code> carrier-thread pinning, <strong>JEP 505 Structured Concurrency</strong> and <strong>JEP 506 Scoped Values</strong> modernize parallel fan-out, <strong>Compact Object Headers</strong> shrink heap footprint by 10&ndash;22%, and <strong>Generational ZGC</strong> delivers sub-0.5ms GC pauses at 100GB+ heaps.
+            </p>
+
+            <h2 id="ch6-1">6.1 Virtual Threads &amp; JEP 491 (No More <code>synchronized</code> Pinning)</h2>
+            <p>
+              Virtual Threads are lightweight JVM continuations (~1KB on heap) multiplexed onto a FIFO <code>ForkJoinPool</code> of OS Carrier Threads. With <strong>JEP 491</strong>, object monitors were rewritten so Virtual Threads unmount cleanly even inside <code>synchronized</code> blocks. Only JNI/native frames and CPU-bound loops without safepoints still pin carriers—monitor continuously with JFR event <code>jdk.VirtualThreadPinned</code>.
+            </p>
+
+            <h2 id="ch6-2">6.2 Structured Concurrency (JEP 505) &amp; Scoped Values (JEP 506)</h2>
+            <p>
+              <code>StructuredTaskScope</code> guarantees that if a parent request is cancelled or one forked sub-task fails, all sibling Virtual Threads are automatically interrupted—eliminating orphan thread leaks. Replace mutable, leak-prone <code>ThreadLocal</code>s with immutable, bounded-lifetime <code>ScopedValue</code> bindings.
+            </p>
+
+            <h2 id="ch6-3">6.3 Backpressure, HikariCP Sizing &amp; Concurrency Models</h2>
+            <div class="formula-box">
+              HikariCP Optimal Pool Size = (CPU_Cores &times; 2) + Effective_Spindle_Count  (typically 16&ndash;32 connections, NOT 400!)
+            </div>
+            <p>
+              <strong>The #1 Virtual Thread Production Outage:</strong> Enabling <code>spring.threads.virtual.enabled=true</code> removes Tomcat's 200-thread cap. Under a traffic spike, 10,000 Virtual Threads simultaneously hit your 20-connection HikariCP pool, causing massive connection timeouts. <strong>Never pool Virtual Threads</strong>—instead, guard finite downstream resources with a <code>Semaphore</code> bulkhead.
+            </p>
+
+            <h2 id="ch6-4">6.4 Multi-Tier Caching, Singleflight &amp; Fencing Tokens</h2>
+            <p>
+              Pair L1 Caffeine with L2 Redis, and prevent Cache Stampedes using <strong>Singleflight</strong> request coalescing (one thread fetches the DB while concurrent callers await the same future). For distributed locks, remember <strong>Martin Kleppmann's Fencing Token Proof</strong>: a JVM GC pause can outlive a Redis lock TTL, allowing a stale writer to corrupt data unless the storage layer rejects writes with a monotonically increasing <code>WHERE fencing_token &lt; :newToken</code> guard.
+            </p>
+
+            <h2 id="ch6-5">6.5 Modern JVM Tuning: ZGC, Compact Headers, Leyden &amp; Off-Heap OOM</h2>
+            <p>
+              A container's RSS is <strong>Heap + Metaspace + CodeCache + Thread Stacks + DirectByteBuffers + Native malloc arenas</strong> (set <code>MALLOC_ARENA_MAX=2</code>). Setting <code>-Xmx</code> to 90% of container RAM guarantees silent Linux <strong><code>OOMKilled (Exit 137)</code></strong>. Always cap heap at <code>-XX:MaxRAMPercentage=75.0</code>, enable <code>-XX:+UseCompactObjectHeaders</code>, and use <strong>Project Leyden AOT Cache</strong> for 3x faster pod cold starts without GraalVM reflection limits.
+            </p>
+
+            <h2 id="ch6-6">6.6 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c6-t1">OrderEnrichmentAggregator.java</button>
+                  <button class="code-tab-btn" data-tab="c6-t2">SingleflightCache.java</button>
+                  <button class="code-tab-btn" data-tab="c6-t3">FencedDistributedLock.java</button>
+                  <button class="code-tab-btn" data-tab="c6-t4">LowLatencyRingBufferNote.java</button>
+                  <button class="code-tab-btn" data-tab="c6-t5">jvm-profiles.sh</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c6-t1"><code><span class="tok-kw">package</span> com.acme.concurrency;
+
+<span class="tok-kw">import</span> java.util.UUID;
+<span class="tok-kw">import</span> java.util.concurrent.Semaphore;
+<span class="tok-kw">import</span> java.util.concurrent.StructuredTaskScope;
+
+<span class="tok-kw">public class</span> <span class="tok-typ">OrderEnrichmentAggregator</span> {
+    <span class="tok-kw">public static final</span> <span class="tok-typ">ScopedValue</span>&lt;<span class="tok-typ">String</span>&gt; TENANT_CTX = <span class="tok-typ">ScopedValue</span>.newInstance();
+    <span class="tok-kw">private final</span> <span class="tok-typ">Semaphore</span> dbBulkhead = <span class="tok-kw">new</span> <span class="tok-typ">Semaphore</span>(<span class="tok-num">24</span>); <span class="tok-com">// Protects HikariCP!</span>
+
+    <span class="tok-kw">public</span> <span class="tok-typ">EnrichedView</span> load(<span class="tok-typ">String</span> tenantId, <span class="tok-typ">UUID</span> orderId) <span class="tok-kw">throws</span> <span class="tok-typ">Exception</span> {
+        <span class="tok-kw">return</span> <span class="tok-typ">ScopedValue</span>.where(TENANT_CTX, tenantId).call(() -&gt; {
+            <span class="tok-kw">try</span> (<span class="tok-kw">var</span> scope = <span class="tok-typ">StructuredTaskScope</span>.open()) {
+                <span class="tok-kw">var</span> orderTask = scope.fork(() -&gt; withPermit(() -&gt; orderRepo.find(orderId)));
+                <span class="tok-kw">var</span> riskTask  = scope.fork(() -&gt; riskGrpc.getScore(orderId));
+                scope.join();
+                <span class="tok-kw">return new</span> <span class="tok-typ">EnrichedView</span>(orderTask.get(), riskTask.get());
+            }
+        });
+    }
+
+    <span class="tok-kw">private</span> &lt;<span class="tok-typ">T</span>&gt; <span class="tok-typ">T</span> withPermit(<span class="tok-typ">CheckedSupplier</span>&lt;<span class="tok-typ">T</span>&gt; action) <span class="tok-kw">throws</span> <span class="tok-typ">Exception</span> {
+        dbBulkhead.acquire();
+        <span class="tok-kw">try</span> { <span class="tok-kw">return</span> action.get(); } <span class="tok-kw">finally</span> { dbBulkhead.release(); }
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c6-t2"><code><span class="tok-kw">package</span> com.acme.cache;
+
+<span class="tok-kw">import</span> java.util.concurrent.CompletableFuture;
+<span class="tok-kw">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="tok-kw">import</span> java.util.function.Supplier;
+
+<span class="tok-com">// Singleflight coalescer: prevents Cache Stampedes (Thundering Herds)</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">SingleflightCache</span>&lt;<span class="tok-typ">K</span>, <span class="tok-typ">V</span>&gt; {
+    <span class="tok-kw">private final</span> <span class="tok-typ">ConcurrentHashMap</span>&lt;<span class="tok-typ">K</span>, <span class="tok-typ">CompletableFuture</span>&lt;<span class="tok-typ">V</span>&gt;&gt; inFlight = <span class="tok-kw">new</span> <span class="tok-typ">ConcurrentHashMap</span>&lt;&gt;();
+
+    <span class="tok-kw">public</span> <span class="tok-typ">V</span> getOrLoad(<span class="tok-typ">K</span> key, <span class="tok-typ">Supplier</span>&lt;<span class="tok-typ">V</span>&gt; loader) {
+        <span class="tok-kw">var</span> future = inFlight.computeIfAbsent(key, k -&gt;
+            <span class="tok-typ">CompletableFuture</span>.supplyAsync(loader)
+                .whenComplete((v, err) -&gt; inFlight.remove(k))
+        );
+        <span class="tok-kw">return</span> future.join();
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c6-t3"><code><span class="tok-kw">package</span> com.acme.locking;
+
+<span class="tok-kw">import</span> org.springframework.jdbc.core.simple.JdbcClient;
+
+<span class="tok-com">// Kleppmann Fencing Token Guard: storage rejects stale lock holders after GC pauses</span>
+<span class="tok-kw">public class</span> <span class="tok-typ">FencedBalanceUpdater</span> {
+    <span class="tok-kw">private final</span> <span class="tok-typ">JdbcClient</span> jdbc;
+
+    <span class="tok-kw">public void</span> updateBalance(<span class="tok-typ">String</span> accountId, <span class="tok-kw">long</span> deltaMinor, <span class="tok-kw">long</span> fencingToken) {
+        <span class="tok-kw">int</span> updated = jdbc.sql(<span class="tok-str">"""
+            UPDATE ledger.accounts
+               SET balance_minor = balance_minor + :delta,
+                   last_fencing_token = :token
+             WHERE account_id = :id
+               AND last_fencing_token &lt; :token
+            """</span>)
+            .param(<span class="tok-str">"delta"</span>, deltaMinor)
+            .param(<span class="tok-str">"token"</span>, fencingToken)
+            .param(<span class="tok-str">"id"</span>, accountId)
+            .update();
+        <span class="tok-kw">if</span> (updated == <span class="tok-num">0</span>) <span class="tok-kw">throw new</span> <span class="tok-typ">StaleFencingTokenException</span>(accountId, fencingToken);
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c6-t4"><code><span class="tok-com">// Mechanical Sympathy: Zero-GC hot path &amp; False-Sharing protection</span>
+<span class="tok-kw">public final class</span> <span class="tok-typ">PaddedSequence</span> {
+    <span class="tok-kw">protected long</span> p1, p2, p3, p4, p5, p6, p7; <span class="tok-com">// Left 64-byte L1 cache-line padding</span>
+    <span class="tok-kw">private volatile long</span> value = -<span class="tok-num">1L</span>;
+    <span class="tok-kw">protected long</span> p9, p10, p11, p12, p13, p14, p15; <span class="tok-com">// Right cache-line padding</span>
+
+    <span class="tok-kw">public long</span> get() { <span class="tok-kw">return</span> value; }
+    <span class="tok-kw">public void</span> set(<span class="tok-kw">long</span> next) { <span class="tok-kw">this</span>.value = next; }
+}</code></pre>
+<pre class="code-panel" data-panel="c6-t5"><code><span class="tok-com"># Profile 1: Ultra-Low-Latency (Sub-0.5ms GC pauses, Java 25)</span>
+JAVA_TOOL_OPTIONS="-XX:+UseZGC -XX:+UseCompactObjectHeaders -XX:MaxRAMPercentage=75.0 -XX:MaxDirectMemorySize=256m"
+
+<span class="tok-com"># Profile 2: Balanced High-Throughput Microservice</span>
+JAVA_TOOL_OPTIONS="-XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:+UseCompactObjectHeaders -XX:MaxRAMPercentage=75.0"
+
+<span class="tok-com"># Profile 3: Fast-Boot Project Leyden AOT Cache</span>
+java -XX:AOTMode=record -XX:AOTConfiguration=app.aotconf -jar app.jar
+java -XX:AOTMode=create -XX:AOTConfiguration=app.aotconf -XX:AOTCache=app.aot -jar app.jar
+java -XX:AOTCache=app.aot -XX:+UseCompactObjectHeaders -jar app.jar</code></pre>
+            </div>
+
+            <h2 id="ch6-7">6.7 Interactive Diagram: Container Memory Anatomy &amp; OOMKiller</h2>
+            <div class="diagram-card" data-diagram="ch6">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                <span class="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">Interactive Memory Simulator &mdash; 1024 MiB Container Limit</span>
+                <div class="flex items-center gap-2 text-xs font-mono text-slate-300">
+                  <span>MaxRAMPercentage:</span>
+                  <input id="ch6-ram-slider" type="range" min="50" max="95" value="75" class="w-28 accent-emerald-400" />
+                  <span id="ch6-ram-val" class="text-emerald-400 font-bold">75% (768 MiB)</span>
+                </div>
+              </div>
+              <div id="ch6-oom-banner" class="mb-3 px-3 py-2 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">
+                SAFE: 768 MiB Heap + 210 MiB Off-Heap = 978 MiB / 1024 MiB (46 MiB Headroom)
+              </div>
+              <div class="w-full h-9 rounded-lg overflow-hidden flex border border-slate-700 bg-slate-900 text-[11px] font-mono font-bold">
+                <div id="ch6-bar-heap" class="bg-sky-600 flex items-center justify-center text-white transition-all" style="width:75%;">Heap 768M</div>
+                <div class="bg-amber-600 flex items-center justify-center text-slate-950" style="width:12%;">Meta 120M</div>
+                <div class="bg-purple-600 flex items-center justify-center text-white" style="width:9%;">Direct 90M</div>
+                <div id="ch6-bar-free" class="bg-emerald-900/60 flex items-center justify-center text-emerald-300 flex-1">Free</div>
+              </div>
+              <div class="svg-inspector mt-3">Drag the <code>MaxRAMPercentage</code> slider above 80% to see how Off-Heap Metaspace + Netty DirectByteBuffers push total RSS past the Linux cgroup limit and trigger <strong>OOMKilled (Exit 137)</strong>.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 7: TESTING, LOCAL DEV & KUBERNETES                      -->
+          <!-- =============================================================== -->
+          <article id="ch-7" class="guide-section prose-codex" data-title="Chapter 7: Testing, Local Dev & Kubernetes" data-short="Testing & Kubernetes" data-time="35 min">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-cyan">CHAPTER 07</span>
+              <span class="badge badge-amber">35 MIN READ</span>
+              <span class="badge badge-green">Testcontainers &bull; Distroless &bull; K8s Probes &bull; KEDA</span>
+            </div>
+            <h1>Testing Architecture, Local Ergonomics &amp; Kubernetes Production Mastery</h1>
+            <p class="text-lg text-sec">
+              Mocking PostgreSQL with H2 hides locking bugs, dialect quirks, and constraint violations. Modern Java architecture relies on <strong>Singleton Reusable Testcontainers</strong>, <strong>Toxiproxy chaos injection</strong>, <strong>hardened Distroless Leyden images</strong>, and <strong>zero-downtime Kubernetes lifecycle engineering</strong>.
+            </p>
+
+            <h2 id="ch7-1">7.1 The Enterprise Testing Trophy &amp; Singleton Testcontainers</h2>
+            <p>
+              To keep CI under 2 minutes while running real PostgreSQL 17 and Apache Kafka 4.2, declare a single shared <code>@TestConfiguration</code> with static <code>@ServiceConnection</code> containers so Spring reuses <strong>one ApplicationContext</strong> across your entire integration suite. Inject network faults (800ms jitter, TCP resets) using <strong>Toxiproxy</strong> to prove your Resilience4j circuit breakers actually trip.
+            </p>
+
+            <h2 id="ch7-2">7.2 Frictionless Local Development Ergonomics</h2>
+            <p>
+              Combine <code>spring-boot-docker-compose</code> with a local LGTM observability stack (Loki, Grafana, Tempo, Mimir) so engineers run one command (<code>./gradlew bootTestRun</code>) and get full distributed tracing, PostgreSQL, and Kafka KRaft locally in under 10 seconds.
+            </p>
+
+            <h2 id="ch7-3">7.3 Hardened OCI Containers &amp; Multi-Stage Leyden Builds</h2>
+            <p>
+              Build multi-stage Dockerfiles that extract Spring Boot layers (<code>jarmode=tools</code>), run as non-root UID <code>65532</code> on <code>gcr.io/distroless/java25-debian12:nonroot</code>, mount <code>readOnlyRootFilesystem: true</code>, and drop all Linux capabilities (<code>drop: ["ALL"]</code>).
+            </p>
+
+            <h2 id="ch7-4">7.4 Kubernetes Probes, Zero-Downtime Shutdown &amp; CFS CPU Throttling</h2>
+            <ul>
+              <li><strong>The 3 Probes Rule:</strong> <code>startupProbe</code> protects JVM warmup; <code>readinessProbe</code> checks local readiness (NEVER check external downstream HTTP services or a single outage cascades globally); <code>livenessProbe</code> checks JVM deadlock only (NEVER check DB connectivity or a 5-second DB failover restarts your entire fleet simultaneously!).</li>
+              <li><strong>Zero-Downtime Shutdown Race Condition:</strong> When a Pod terminates, <code>SIGTERM</code> arrives at Java <em>simultaneously</em> with <code>EndpointSlice</code> removal propagating to kube-proxy/Envoy (which takes 2&ndash;8s). Always add <code>lifecycle.preStop: sleep 10</code> + <code>server.shutdown=graceful</code> + <code>terminationGracePeriodSeconds: 45</code>.</li>
+              <li><strong>CFS CPU Limit Throttling Trap:</strong> Setting <code>limits.cpu: 1000m</code> on an 8-thread JVM lets all 8 threads burn the 100ms CFS quota in 12.5ms, freezing the JVM for 87.5ms! Set accurate <code>requests.cpu</code>, match <code>requests.memory == limits.memory</code>, and leave <code>limits.cpu</code> unset (or generous).</li>
+            </ul>
+
+            <h2 id="ch7-5">7.5 Multi-Tab Production Code Walkthrough</h2>
+            <div class="code-wrapper">
+              <div class="code-header">
+                <div class="code-tabs">
+                  <button class="code-tab-btn active" data-tab="c7-t1">OrderChaosIntegrationTest.java</button>
+                  <button class="code-tab-btn" data-tab="c7-t2">Dockerfile</button>
+                  <button class="code-tab-btn" data-tab="c7-t3">k8s-deployment.yaml</button>
+                  <button class="code-tab-btn" data-tab="c7-t4">keda-kafka-scaler.yaml</button>
+                  <button class="code-tab-btn" data-tab="c7-t5">application-prod-k8s.yml</button>
+                </div>
+                <button class="copy-btn">Copy</button>
+              </div>
+<pre class="code-panel active" data-panel="c7-t1"><code><span class="tok-ann">@SpringBootTest</span>
+<span class="tok-ann">@Testcontainers</span>
+<span class="tok-kw">class</span> <span class="tok-typ">OrderChaosIntegrationTest</span> {
+
+    <span class="tok-ann">@Container</span> <span class="tok-ann">@ServiceConnection</span>
+    <span class="tok-kw">static</span> <span class="tok-typ">PostgreSQLContainer</span>&lt;?&gt; pg = <span class="tok-kw">new</span> <span class="tok-typ">PostgreSQLContainer</span>&lt;&gt;(<span class="tok-str">"postgres:17-alpine"</span>);
+
+    <span class="tok-ann">@Container</span> <span class="tok-ann">@ServiceConnection</span>
+    <span class="tok-kw">static</span> <span class="tok-typ">KafkaContainer</span> kafka = <span class="tok-kw">new</span> <span class="tok-typ">KafkaContainer</span>(<span class="tok-str">"apache/kafka:4.2.0"</span>);
+
+    <span class="tok-ann">@Test</span>
+    <span class="tok-kw">void</span> circuitBreakerOpensUnderDownstreamLatencyChaos() {
+        <span class="tok-com">// Toxiproxy injects 800ms TCP latency; verify fallback degrades cleanly</span>
+        riskProxy.toxics().latency(<span class="tok-str">"slow-risk"</span>, <span class="tok-typ">ToxicDirection</span>.DOWNSTREAM, <span class="tok-num">800</span>);
+        <span class="tok-kw">var</span> decision = orderClient.evaluateRisk(<span class="tok-str">"ORD-99"</span>);
+        assertThat(decision.status()).isEqualTo(<span class="tok-str">"MANUAL_REVIEW"</span>);
+    }
+}</code></pre>
+<pre class="code-panel" data-panel="c7-t2"><code><span class="tok-kw">FROM</span> eclipse-temurin:25-jdk-jammy <span class="tok-kw">AS</span> builder
+<span class="tok-kw">WORKDIR</span> /build
+<span class="tok-kw">COPY</span> build/libs/order-service.jar app.jar
+<span class="tok-kw">RUN</span> java -Djarmode=tools -jar app.jar extract --layers --destination extracted
+
+<span class="tok-kw">FROM</span> gcr.io/distroless/java25-debian12:nonroot
+<span class="tok-kw">WORKDIR</span> /app
+<span class="tok-kw">COPY</span> --from=builder /build/extracted/dependencies/ ./
+<span class="tok-kw">COPY</span> --from=builder /build/extracted/spring-boot-loader/ ./
+<span class="tok-kw">COPY</span> --from=builder /build/extracted/snapshot-dependencies/ ./
+<span class="tok-kw">COPY</span> --from=builder /build/extracted/application/ ./
+<span class="tok-kw">USER</span> 65532:65532
+<span class="tok-kw">ENTRYPOINT</span> [<span class="tok-str">"java"</span>, <span class="tok-str">"-XX:+UseCompactObjectHeaders"</span>, <span class="tok-str">"-XX:MaxRAMPercentage=75.0"</span>, <span class="tok-str">"-jar"</span>, <span class="tok-str">"order-service.jar"</span>]</code></pre>
+<pre class="code-panel" data-panel="c7-t3"><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order-service
+spec:
+  replicas: 3
+  template:
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+      containers:
+        - name: app
+          image: ghcr.io/acme/order-service:2026.11
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: "1000m", memory: "1Gi" }
+            limits:   { memory: "1Gi" }   # No restrictive limits.cpu!
+          lifecycle:
+            preStop:
+              exec: { command: ["sh", "-c", "sleep 10"] }
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: 8081 }
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: 8081 }</code></pre>
+<pre class="code-panel" data-panel="c7-t4"><code>apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: fulfillment-kafka-scaler
+spec:
+  scaleTargetRef: { name: fulfillment-service }
+  minReplicaCount: 2
+  maxReplicaCount: 16    # Capped at Kafka topic partition count!
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: kafka.prod.svc:9092
+        consumerGroup: fulfillment-workers
+        topic: commerce.orders.placed
+        lagThreshold: "500"</code></pre>
+<pre class="code-panel" data-panel="c7-t5"><code>server:
+  shutdown: graceful
+spring:
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  jpa:
+    open-in-view: false   # CRITICAL: never hold DB connections during HTTP rendering
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true</code></pre>
+            </div>
+
+            <h2 id="ch7-6">7.6 Interactive Timeline: Zero-Downtime Pod Termination</h2>
+            <div class="diagram-card" data-diagram="ch7">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono uppercase tracking-wider text-sky-400 font-bold">Interactive Lifecycle &mdash; Click Any Timestamp Marker</span>
+                <span class="text-[11px] text-slate-400">Zero 502 Bad Gateways</span>
+              </div>
+              <svg viewBox="0 0 840 155" xmlns="http://www.w3.org/2000/svg">
+                <g class="svg-node" data-inspect="t=0s: kubelet sends SIGTERM AND EndpointSlice marks pod NotReady. Envoy/kube-proxy begin draining routes asynchronously.">
+                  <rect x="16" y="38" width="180" height="78" rx="8" fill="#111827" stroke="#f59e0b" stroke-width="1.6"/>
+                  <text x="106" y="68" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">t=0s: SIGTERM</text>
+                  <text x="106" y="90" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono">EndpointSlice NotReady</text>
+                </g>
+                <g class="svg-node" data-inspect="t=0s..10s: preStop sleep 10s keeps Spring accepting late-arriving packets while Envoy/iptables finish removing the pod IP.">
+                  <rect x="226" y="38" width="180" height="78" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+                  <text x="316" y="68" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">t=0..10s: preStop</text>
+                  <text x="316" y="90" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono">Zero 502 Race Window</text>
+                </g>
+                <g class="svg-node" data-inspect="t=10s..25s: Spring Boot server.shutdown=graceful finishes in-flight HTTP/gRPC RPCs and commits Kafka offsets cleanly.">
+                  <rect x="436" y="38" width="180" height="78" rx="8" fill="#111827" stroke="#10b981" stroke-width="1.6"/>
+                  <text x="526" y="68" text-anchor="middle" fill="#34d399" font-size="11" font-weight="700">t=10..25s: Drain</text>
+                  <text x="526" y="90" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono">Graceful JVM Shutdown</text>
+                </g>
+                <g class="svg-node" data-inspect="t=26s: JVM exits cleanly with Code 0, well before terminationGracePeriodSeconds (45s) forces SIGKILL.">
+                  <rect x="646" y="38" width="178" height="78" rx="8" fill="#111827" stroke="#818cf8" stroke-width="1.6"/>
+                  <text x="735" y="68" text-anchor="middle" fill="#a5b4fc" font-size="11" font-weight="700">t=26s: Exit 0</text>
+                  <text x="735" y="90" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono">100% Clean Rollout</text>
+                </g>
+                <line x1="196" y1="77" x2="226" y2="77" stroke="#f59e0b" stroke-width="2" class="flow-dash"/>
+                <line x1="406" y1="77" x2="436" y2="77" stroke="#38bdf8" stroke-width="2" class="flow-dash"/>
+                <line x1="616" y1="77" x2="646" y2="77" stroke="#10b981" stroke-width="2" class="flow-dash"/>
+              </svg>
+              <div class="svg-inspector">Click any timestamp marker above to inspect the exact Kubernetes termination race condition and fix.</div>
+            </div>
+          </article>
+
+          <!-- =============================================================== -->
+          <!-- CHAPTER 8: PRINCIPAL ARCHITECT'S WORKBENCH                      -->
+          <!-- =============================================================== -->
+          <article id="ch-8" class="guide-section prose-codex" data-title="Chapter 8: Principal Architect's Workbench" data-short="Workbench & 20 Sins" data-time="Interactive">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="badge badge-amber">CHAPTER 08</span>
+              <span class="badge badge-cyan">INTERACTIVE ENGINEERING LAB</span>
+            </div>
+            <h1>Principal Architect's Workbench: Simulator, Capacity Math &amp; 20 Deadly Sins</h1>
+            <p class="text-lg text-sec">
+              Use the interactive Architecture Decision Engine and Distributed Systems Capacity Calculator below to pressure-test your next system design, then audit your stack against the <strong>20 Deadly Sins of Enterprise Java Distributed Systems</strong>.
+            </p>
+
+            <!-- 8.1 Architecture Decision Engine -->
+            <h2 id="ch8-1">8.1 Interactive Architecture Decision Engine</h2>
+            <div class="surface-card p-5 sm:p-6 my-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Team Size</label>
+                  <select id="sim-team" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="small">3&ndash;10 Engineers</option>
+                    <option value="medium" selected>11&ndash;35 Engineers</option>
+                    <option value="large">36&ndash;100 Engineers</option>
+                    <option value="xl">100+ Engineers</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Domain Clarity</label>
+                  <select id="sim-domain" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="low" selected>Evolving / Uncertain</option>
+                    <option value="high">Mature DDD Contexts</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Latency SLA</label>
+                  <select id="sim-sla" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="ultra">&lt; 5ms p99 (Ultra)</option>
+                    <option value="fast">10&ndash;50ms p99</option>
+                    <option value="standard" selected>50&ndash;200ms p99</option>
+                    <option value="async">Async / Batch</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Scaling Asymmetry</label>
+                  <select id="sim-scale" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="uniform" selected>Uniform Load</option>
+                    <option value="hotspot">10x&ndash;50x Hotspot</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Consistency Model</label>
+                  <select id="sim-cons" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="acid" selected>Strict ACID Ledger</option>
+                    <option value="eventual">Eventual / Saga OK</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Compliance / Isolation</label>
+                  <select id="sim-comp" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="standard" selected>Standard SaaS</option>
+                    <option value="pci">Strict PCI-DSS / Vault</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">K8s / SRE Maturity</label>
+                  <select id="sim-ops" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="low" selected>Lean Ops / Devs</option>
+                    <option value="high">Dedicated Platform SRE</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-mono font-bold uppercase text-mut mb-1">Polyglot Needs</label>
+                  <select id="sim-poly" class="sim-ctrl w-full rounded-lg border border-sub px-2.5 py-2 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="jvm" selected>Pure Java 25 / JVM</option>
+                    <option value="poly">Java + Python/Rust ML</option>
+                  </select>
+                </div>
+              </div>
+              <div id="sim-result" class="rounded-xl p-4 sm:p-5 border border-sky-500/40" style="background-color: var(--bg-elevated);"></div>
+            </div>
+
+            <!-- 8.2 Distributed Systems Math & Capacity Calculator -->
+            <h2 id="ch8-2">8.2 Distributed Systems Math &amp; Capacity Calculator</h2>
+            <div class="surface-card p-5 sm:p-6 my-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-5">
+                <div>
+                  <label class="flex justify-between text-xs font-mono text-mut mb-1"><span>Peak RPS</span><strong id="lbl-rps" class="text-sky-400">5000</strong></label>
+                  <input id="calc-rps" type="range" min="100" max="50000" step="100" value="5000" class="calc-ctrl w-full accent-sky-400" />
+                </div>
+                <div>
+                  <label class="flex justify-between text-xs font-mono text-mut mb-1"><span>Avg Payload (KB)</span><strong id="lbl-kb" class="text-sky-400">4 KB</strong></label>
+                  <input id="calc-kb" type="range" min="1" max="128" value="4" class="calc-ctrl w-full accent-sky-400" />
+                </div>
+                <div>
+                  <label class="flex justify-between text-xs font-mono text-mut mb-1"><span>Sync Hop Count (h)</span><strong id="lbl-hops" class="text-amber-400">4</strong></label>
+                  <input id="calc-hops" type="range" min="1" max="12" value="4" class="calc-ctrl w-full accent-amber-400" />
+                </div>
+                <div>
+                  <label class="flex justify-between text-xs font-mono text-mut mb-1"><span>Single-Service SLA</span><strong id="lbl-sla" class="text-emerald-400">99.9%</strong></label>
+                  <select id="calc-sla" class="calc-ctrl w-full rounded-lg border border-sub px-2 py-1.5 text-xs" style="background-color: var(--bg-base); color: var(--text-primary);">
+                    <option value="0.99">99.0% (Two 9s)</option>
+                    <option value="0.999" selected>99.9% (Three 9s)</option>
+                    <option value="0.9995">99.95%</option>
+                    <option value="0.9999">99.99% (Four 9s)</option>
+                    <option value="0.99999">99.999% (Five 9s)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="flex justify-between text-xs font-mono text-mut mb-1"><span>Retries per Hop (r)</span><strong id="lbl-ret" class="text-rose-400">2</strong></label>
+                  <input id="calc-ret" type="range" min="0" max="3" value="2" class="calc-ctrl w-full accent-rose-400" />
+                </div>
+                <div>
+                  <label class="flex justify-between text-xs font-mono text-mut mb-1"><span>CPU Cores / Pod</span><strong id="lbl-cores" class="text-emerald-400">4</strong></label>
+                  <input id="calc-cores" type="range" min="1" max="32" value="4" class="calc-ctrl w-full accent-emerald-400" />
+                </div>
+              </div>
+              <div id="calc-output" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- 8.3 The 20 Deadly Sins Atlas -->
+            <h2 id="ch8-3">8.3 The 20 Deadly Sins of Enterprise Java Distributed Systems</h2>
+            <div class="flex flex-wrap items-center gap-2 mb-3" id="sin-cat-filters">
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold border border-sky-400 bg-sky-500/15 text-sky-400" data-cat="all">All (20)</button>
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut" data-cat="arch">Architecture</button>
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut" data-cat="grpc">gRPC</button>
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut" data-cat="kafka">Kafka</button>
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut" data-cat="jvm">JVM &amp; Concurrency</button>
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut" data-cat="k8s">Kubernetes</button>
+              <button class="sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut" data-cat="data">Data</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+              <input id="sin-search" type="text" placeholder="Filter 20 sins by keyword (e.g. CFS, Hikari, OOM, WAL)..." class="flex-1 min-w-[220px] text-xs px-3 py-2 rounded-lg border border-sub" style="background-color: var(--bg-surface); color: var(--text-primary);" />
+              <select id="sin-sev" class="text-xs px-3 py-2 rounded-lg border border-sub" style="background-color: var(--bg-surface); color: var(--text-primary);">
+                <option value="all">All Severities</option>
+                <option value="Catastrophic">Catastrophic</option>
+                <option value="High">High</option>
+                <option value="Subtle">Subtle</option>
+              </select>
+            </div>
+            <div id="sins-list" class="space-y-3"></div>
+          </article>
+
+          <!-- Prev / Next Chapter Footer -->
+          <footer class="mt-14 pt-6 border-t border-sub flex items-center justify-between gap-4 flex-wrap">
+            <button id="prev-ch-btn" class="px-4 py-2.5 rounded-lg border border-sub hover:border-sky-400 text-sm font-semibold transition-colors">&larr; <span id="prev-ch-lbl">Prev</span></button>
+            <button id="next-ch-btn" class="px-4 py-2.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold transition-colors"><span id="next-ch-lbl">Next</span> &rarr;</button>
+          </footer>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const chapters = [
+        { id: 'ch-1', num: '01', title: 'The Modular Monolith', time: '30m' },
+        { id: 'ch-2', num: '02', title: 'Production Microservices', time: '35m' },
+        { id: 'ch-3', num: '03', title: 'Bidirectional Migrations', time: '30m' },
+        { id: 'ch-4', num: '04', title: 'gRPC & Protobuf Mastery', time: '35m' },
+        { id: 'ch-5', num: '05', title: 'Apache Kafka 4.2 Mastery', time: '35m' },
+        { id: 'ch-6', num: '06', title: 'Java 25 & JVM Tuning', time: '35m' },
+        { id: 'ch-7', num: '07', title: 'Testing & K8s Production', time: '35m' },
+        { id: 'ch-8', num: '08', title: 'Workbench & 20 Sins', time: 'Lab' }
+      ];
+
+      let activeIdx = 0;
+      const completed = new Set(JSON.parse(localStorage.getItem('codex-completed') || '[]'));
+
+      const sidebarNav = document.getElementById('sidebar-nav');
+      const breadcrumb = document.getElementById('breadcrumb-chapter');
+      const masteryLabel = document.getElementById('mastery-label');
+      const masteryBar = document.getElementById('mastery-bar');
+      const prevBtn = document.getElementById('prev-ch-btn');
+      const nextBtn = document.getElementById('next-ch-btn');
+      const prevLbl = document.getElementById('prev-ch-lbl');
+      const nextLbl = document.getElementById('next-ch-lbl');
+
+      function renderSidebar() {
+        sidebarNav.innerHTML = '';
+        chapters.forEach((ch, idx) => {
+          const isActive = idx === activeIdx;
+          const isDone = completed.has(ch.id);
+          const wrap = document.createElement('div');
+          wrap.className = 'nav-chapter' + (isActive ? ' active' : '');
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 px-2.5 py-2';
+          row.innerHTML = `
+            <input type="checkbox" class="mastery-cb accent-emerald-400 cursor-pointer" data-chid="${ch.id}" ${isDone ? 'checked' : ''} title="Mark chapter mastered" />
+            <button class="flex-1 text-left flex items-center justify-between gap-2 min-w-0">
+              <span class="text-xs font-bold truncate ${isActive ? 'text-sky-400' : ''}">${ch.num}. ${ch.title}</span>
+              <span class="text-[10px] font-mono text-mut shrink-0">${ch.time}</span>
+            </button>
+          `;
+          row.querySelector('.mastery-cb').addEventListener('change', (e) => {
+            if (e.target.checked) completed.add(ch.id); else completed.delete(ch.id);
+            localStorage.setItem('codex-completed', JSON.stringify([...completed]));
+            updateMastery();
+          });
+          row.querySelector('button').addEventListener('click', () => {
+            showChapter(idx);
+            closeSidebar();
+          });
+          wrap.appendChild(row);
+
+          if (isActive) {
+            const art = document.getElementById(ch.id);
+            const h2s = art.querySelectorAll('h2[id]');
+            if (h2s.length) {
+              const subList = document.createElement('div');
+              subList.className = 'pb-2 space-y-0.5';
+              h2s.forEach(h2 => {
+                const a = document.createElement('a');
+                a.href = '#' + h2.id;
+                a.className = 'nav-sublink';
+                a.textContent = h2.textContent;
+                a.addEventListener('click', () => closeSidebar());
+                subList.appendChild(a);
+              });
+              wrap.appendChild(subList);
+            }
+          }
+          sidebarNav.appendChild(wrap);
+        });
+        updateMastery();
+      }
+
+      function updateMastery() {
+        const pct = Math.round((completed.size / chapters.length) * 100);
+        masteryLabel.textContent = `${completed.size} / ${chapters.length} (${pct}%)`;
+        masteryBar.style.width = pct + '%';
+      }
+
+      function showChapter(idx, pushHash = true) {
+        if (idx < 0 || idx >= chapters.length) return;
+        activeIdx = idx;
+        const target = chapters[idx];
+        document.querySelectorAll('.guide-section').forEach(s => s.classList.toggle('active', s.id === target.id));
+        breadcrumb.textContent = `Chapter ${target.num}: ${target.title}`;
+
+        prevBtn.style.visibility = idx === 0 ? 'hidden' : 'visible';
+        if (idx > 0) prevLbl.textContent = `${chapters[idx - 1].num}. ${chapters[idx - 1].title}`;
+        nextBtn.style.visibility = idx === chapters.length - 1 ? 'hidden' : 'visible';
+        if (idx < chapters.length - 1) nextLbl.textContent = `${chapters[idx + 1].num}. ${chapters[idx + 1].title}`;
+
+        if (pushHash) history.replaceState(null, '', '#' + target.id);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderSidebar();
+        updateProgress();
+      }
+
+      prevBtn.addEventListener('click', () => showChapter(activeIdx - 1));
+      nextBtn.addEventListener('click', () => showChapter(activeIdx + 1));
+
+      // Scroll progress
+      const progBar = document.getElementById('reading-progress');
+      function updateProgress() {
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        progBar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+
+      // Theme, Font Size, Expand All Deep-Dives
+      const htmlEl = document.documentElement;
+      if (localStorage.getItem('codex-theme') === 'light') { htmlEl.classList.remove('dark'); htmlEl.classList.add('light'); }
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const isLight = htmlEl.classList.toggle('light');
+        htmlEl.classList.toggle('dark', !isLight);
+        localStorage.setItem('codex-theme', isLight ? 'light' : 'dark');
+      });
+
+      const sizes = ['', 'font-lg', 'font-sm'];
+      let sizeIdx = 0;
+      document.getElementById('font-size-btn').addEventListener('click', () => {
+        htmlEl.classList.remove('font-lg', 'font-sm');
+        sizeIdx = (sizeIdx + 1) % sizes.length;
+        if (sizes[sizeIdx]) htmlEl.classList.add(sizes[sizeIdx]);
+      });
+
+      let deepExpanded = false;
+      const ddBtn = document.getElementById('toggle-deepdives-btn');
+      ddBtn.addEventListener('click', () => {
+        deepExpanded = !deepExpanded;
+        document.querySelectorAll('details.deep-dive').forEach(d => d.open = deepExpanded);
+        ddBtn.textContent = deepExpanded ? 'Collapse Deep-Dives' : 'Expand Deep-Dives';
+      });
+
+      // Mobile Sidebar
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      function openSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+      function closeSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+      document.getElementById('mobile-menu-btn').addEventListener('click', openSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      // Toast & Code Tabs / Copy
+      const toast = document.getElementById('toast');
+      let tTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(tTimer);
+        tTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      document.querySelectorAll('.code-wrapper').forEach(w => {
+        const tabs = w.querySelectorAll('.code-tab-btn');
+        const panels = w.querySelectorAll('.code-panel');
+        tabs.forEach(t => t.addEventListener('click', () => {
+          tabs.forEach(x => x.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          t.classList.add('active');
+          const p = w.querySelector(`.code-panel[data-panel="${t.dataset.tab}"]`);
+          if (p) p.classList.add('active');
+        }));
+        const cp = w.querySelector('.copy-btn');
+        if (cp) cp.addEventListener('click', () => {
+          const active = w.querySelector('.code-panel.active');
+          if (!active) return;
+          const ta = document.createElement('textarea');
+          ta.value = active.innerText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Copied!'); } catch (e) { showToast('Copy failed'); }
+          document.body.removeChild(ta);
+        });
+      });
+
+      // Interactive SVG Node Inspector
+      document.querySelectorAll('.diagram-card').forEach(card => {
+        const inspector = card.querySelector('.svg-inspector');
+        if (!inspector) return;
+        card.querySelectorAll('.svg-node').forEach(node => {
+          node.addEventListener('click', () => {
+            inspector.innerHTML = `<strong class="text-sky-400 font-mono">TELEMETRY INSPECTOR &rarr;</strong> ${node.getAttribute('data-inspect')}`;
+          });
+        });
+      });
+
+      // Chapter 3 Interactive Toggle + Slider
+      const ch3Slider = document.getElementById('ch3-split-slider');
+      const ch3Val = document.getElementById('ch3-split-val');
+      const ch3Old = document.getElementById('ch3-old-pct');
+      const ch3New = document.getElementById('ch3-new-pct');
+      const ch3ModeText = document.getElementById('ch3-svg-mode');
+      ch3Slider.addEventListener('input', () => {
+        const v = Number(ch3Slider.value);
+        ch3Val.textContent = `${v}% Target`;
+        ch3New.textContent = `${v}% Traffic`;
+        ch3Old.textContent = `${100 - v}% Traffic`;
+      });
+      document.querySelectorAll('.ch3-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ch3-mode-btn').forEach(b => b.className = 'ch3-mode-btn px-3 py-1 rounded text-xs font-mono font-bold bg-slate-800 text-slate-300');
+          btn.className = 'ch3-mode-btn px-3 py-1 rounded text-xs font-mono font-bold bg-sky-500 text-slate-950';
+          ch3ModeText.textContent = btn.dataset.mode === 'forward' ? 'Mode: Extraction' : 'Mode: Consolidation';
+        });
+      });
+
+      // Chapter 6 Memory Simulator
+      const ch6Slider = document.getElementById('ch6-ram-slider');
+      const ch6Val = document.getElementById('ch6-ram-val');
+      const ch6Banner = document.getElementById('ch6-oom-banner');
+      const ch6Heap = document.getElementById('ch6-bar-heap');
+      ch6Slider.addEventListener('input', () => {
+        const pct = Number(ch6Slider.value);
+        const heapMb = Math.round(1024 * (pct / 100));
+        const total = heapMb + 210;
+        ch6Val.textContent = `${pct}% (${heapMb} MiB)`;
+        ch6Heap.style.width = `${Math.min(79, pct)}%`;
+        ch6Heap.textContent = `Heap ${heapMb}M`;
+        if (total > 1024) {
+          ch6Banner.className = 'mb-3 px-3 py-2 rounded-lg text-xs font-mono font-bold bg-rose-500/20 border border-rose-500/50 text-rose-300';
+          ch6Banner.textContent = `OOMKILLED (EXIT 137)! ${heapMb} MiB Heap + 210 MiB Off-Heap = ${total} MiB > 1024 MiB Limit!`;
+        } else {
+          ch6Banner.className = 'mb-3 px-3 py-2 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 border border-emerald-500/35 text-emerald-300';
+          ch6Banner.textContent = `SAFE: ${heapMb} MiB Heap + 210 MiB Off-Heap = ${total} MiB / 1024 MiB (${1024 - total} MiB Headroom)`;
+        }
+      });
+
+      // 8.1 Architecture Decision Engine
+      function runSimulator() {
+        const team = document.getElementById('sim-team').value;
+        const domain = document.getElementById('sim-domain').value;
+        const sla = document.getElementById('sim-sla').value;
+        const scale = document.getElementById('sim-scale').value;
+        const cons = document.getElementById('sim-cons').value;
+        const comp = document.getElementById('sim-comp').value;
+        const ops = document.getElementById('sim-ops').value;
+        const poly = document.getElementById('sim-poly').value;
+
+        let score = 0;
+        if (team === 'large') score += 25;
+        if (team === 'xl') score += 40;
+        if (domain === 'high') score += 20;
+        if (scale === 'hotspot') score += 18;
+        if (comp === 'pci') score += 15;
+        if (ops === 'high') score += 20;
+        if (poly === 'poly') score += 15;
+        if (cons === 'acid') score -= 12;
+
+        let verdict = 'Modular Monolith (Spring Boot 4.2 + Spring Modulith 2.2)';
+        let color = 'text-emerald-400';
+        let comm = 'In-JVM Method Facades + Transactional Event Publication Log';
+        if (score >= 75) {
+          verdict = 'Full Microservices Architecture (DDD Bounded Contexts)';
+          color = 'text-sky-400';
+          comm = 'gRPC HTTP/2 (East-West) + Apache Kafka 4.2 (Sagas & Outbox)';
+        } else if (score >= 45) {
+          verdict = 'Hybrid: Modular Monolith Core + Extracted Hotspot / Edge Services';
+          color = 'text-amber-400';
+          comm = 'Spring Modulith @Externalized -> Kafka 4.2 + gRPC to Hotspot';
+        }
+
+        const gc = sla === 'ultra' ? 'Generational ZGC (-XX:+UseZGC) + Compact Headers' : 'G1GC + Project Leyden AOT Cache';
+        const warns = [];
+        if (domain === 'low' && score >= 45) warns.push('Uncertain domain boundaries: avoid premature splits—keep core in Spring Modulith until seams stabilize.');
+        if (ops === 'low' && score >= 45) warns.push('Lean Ops maturity: invest in OpenTelemetry, Gateway API, and Testcontainers before running >3 services.');
+        if (sla === 'ultra') warns.push('Ultra-low SLA (<5ms): remove tight K8s limits.cpu (CFS throttling) and enforce L7 gRPC balancing.');
+
+        document.getElementById('sim-result').innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-1">
+            <span class="text-[11px] font-mono uppercase text-mut">Weighted Architectural Verdict</span>
+            <span class="badge badge-cyan">Confidence: ${Math.min(97, 72 + Math.abs(score - 45) / 2 | 0)}%</span>
+          </div>
+          <div class="text-xl font-extrabold ${color} mb-3">${verdict}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-3">
+            <div class="p-3 rounded-lg border border-sub" style="background-color: var(--bg-surface);">
+              <div class="text-mut font-mono uppercase mb-1">Communication &amp; Eventing</div>
+              <div class="font-semibold">${comm}</div>
+            </div>
+            <div class="p-3 rounded-lg border border-sub" style="background-color: var(--bg-surface);">
+              <div class="text-mut font-mono uppercase mb-1">JVM &amp; Runtime Profile</div>
+              <div class="font-semibold">${gc}</div>
+            </div>
+          </div>
+          ${warns.length ? `<div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 space-y-1"><div class="font-bold uppercase text-rose-400">Red-Flag Warnings</div>${warns.map(w => `<div>&bull; ${w}</div>`).join('')}</div>` : `<div class="text-xs text-emerald-400 font-semibold">&#10003; Strong alignment across team topology, domain maturity, and ops capability.</div>`}
+        `;
+      }
+      document.querySelectorAll('.sim-ctrl').forEach(el => el.addEventListener('change', runSimulator));
+      runSimulator();
+
+      // 8.2 Distributed Systems Math & Capacity Calculator
+      function runCalc() {
+        const rps = Number(document.getElementById('calc-rps').value);
+        const kb = Number(document.getElementById('calc-kb').value);
+        const hops = Number(document.getElementById('calc-hops').value);
+        const sla = Number(document.getElementById('calc-sla').value);
+        const ret = Number(document.getElementById('calc-ret').value);
+        const cores = Number(document.getElementById('calc-cores').value);
+
+        document.getElementById('lbl-rps').textContent = rps.toLocaleString();
+        document.getElementById('lbl-kb').textContent = kb + ' KB';
+        document.getElementById('lbl-hops').textContent = hops;
+        document.getElementById('lbl-sla').textContent = (sla * 100).toFixed(3).replace(/0+$/, '').replace(/\.$/, '') + '%';
+        document.getElementById('lbl-ret').textContent = ret;
+        document.getElementById('lbl-cores').textContent = cores;
+
+        const compSla = Math.pow(sla, hops);
+        const downMins = (1 - compSla) * 525600;
+        const downStr = downMins >= 60 ? (downMins / 60).toFixed(1) + ' hrs/yr' : downMins.toFixed(1) + ' min/yr';
+        const storm = Math.pow(1 + ret, hops);
+        const hikari = Math.min(64, (cores * 2) + 2);
+        const bwMBs = ((rps * kb) / 1024).toFixed(1);
+        const parts = Math.max(6, Math.ceil(Number(bwMBs) / 10) * 3);
+
+        document.getElementById('calc-output').innerHTML = `
+          <div class="p-3.5 rounded-xl border border-sub" style="background-color: var(--bg-elevated);">
+            <div class="text-[11px] font-mono text-mut uppercase">Composite SLA</div>
+            <div class="text-lg font-extrabold text-emerald-400 font-mono">${(compSla * 100).toFixed(3)}%</div>
+            <div class="text-[11px] text-sec">Downtime: <strong>${downStr}</strong></div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-sub" style="background-color: var(--bg-elevated);">
+            <div class="text-[11px] font-mono text-mut uppercase">Retry Storm Mult.</div>
+            <div class="text-lg font-extrabold ${storm > 16 ? 'text-rose-400' : 'text-amber-400'} font-mono">${storm.toLocaleString()}&times;</div>
+            <div class="text-[11px] text-sec">Formula: (1+${ret})^${hops}</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-sub" style="background-color: var(--bg-elevated);">
+            <div class="text-[11px] font-mono text-mut uppercase">HikariCP &amp; VT Gate</div>
+            <div class="text-lg font-extrabold text-sky-400 font-mono">${hikari} conns</div>
+            <div class="text-[11px] text-sec">Semaphore(${hikari}) / Pod</div>
+          </div>
+          <div class="p-3.5 rounded-xl border border-sub" style="background-color: var(--bg-elevated);">
+            <div class="text-[11px] font-mono text-mut uppercase">Kafka Bandwidth</div>
+            <div class="text-lg font-extrabold text-amber-400 font-mono">${bwMBs} MB/s</div>
+            <div class="text-[11px] text-sec">Rec. Partitions: <strong>${parts}</strong></div>
+          </div>
+        `;
+      }
+      document.querySelectorAll('.calc-ctrl').forEach(el => el.addEventListener('input', runCalc));
+      runCalc();
+
+      // 8.3 The 20 Deadly Sins Atlas
+      const sins = [
+        { id: 1, cat: 'arch', sev: 'Catastrophic', title: 'The Shared Database Distributed Monolith', sym: 'Schema changes in Service A break Service B in prod.', cause: 'Multiple deployed microservices reading/writing the same tables directly.', bad: 'SELECT * FROM orders JOIN inventory ON ... -- across service DBs', fix: 'Enforce Database-per-Service or strict PostgreSQL Schema-per-Module inside a Modular Monolith.' },
+        { id: 2, cat: 'grpc', sev: 'Catastrophic', title: 'Kubernetes L4 ClusterIP gRPC Connection Pinning', sym: '1 pod hits 100% CPU while 19 HPA replicas sit at 0%.', cause: 'HTTP/2 multiplexes all RPCs over 1 persistent TCP socket pinned by L4 kube-proxy.', bad: 'type: ClusterIP # L4 TCP balancing breaks HTTP/2 scaling', fix: 'Use Headless Service (clusterIP: None) + round_robin, L7 Envoy GRPCRoute, or Proxyless xDS.' },
+        { id: 3, cat: 'kafka', sev: 'Catastrophic', title: 'Kafka max.poll.interval.ms Rebalance Death Spiral', sym: 'Infinite rebalance loops and duplicate message floods.', cause: 'Processing max.poll.records exceeds max.poll.interval.ms, evicting the consumer.', bad: 'max.poll.records=500 with 1s DB call per record (500s > 300s)', fix: 'Lower max.poll.records (e.g., 50), adopt KIP-848 (group.protocol=consumer), and offload heavy work.' },
+        { id: 4, cat: 'k8s', sev: 'High', title: 'Kubernetes limits.cpu CFS Quota Throttling Spikes', sym: '200-500ms p99 latency spikes at 30% average CPU.', cause: '8 JVM threads burn a 1000m CFS 100ms quota in 12.5ms, freezing for 87.5ms.', bad: 'resources: { limits: { cpu: "1000m" } }', fix: 'Set accurate requests.cpu for scheduling and remove restrictive limits.cpu.' },
+        { id: 5, cat: 'k8s', sev: 'Catastrophic', title: 'Readiness Probe Checking External Dependencies', sym: 'One downstream hiccup takes down every upstream pod simultaneously.', cause: 'Readiness fails when an external HTTP API is slow, removing all pods from Service.', bad: 'management.health.downstreamApi.enabled=true in readiness', fix: 'Keep readinessProbe strictly local (JVM + own DB pool); handle downstream outages via Circuit Breakers.' },
+        { id: 6, cat: 'k8s', sev: 'Catastrophic', title: 'Liveness Probe Checking Database Connectivity', sym: '5-second RDS failover causes CrashLoopBackOff across entire fleet.', cause: 'Kubelet kills and restarts healthy pods during transient DB blips.', bad: 'livenessProbe includes DataSourceHealthIndicator', fix: 'Liveness checks ONLY JVM deadlock/event-loop responsiveness (/actuator/health/liveness).' },
+        { id: 7, cat: 'k8s', sev: 'High', title: 'Missing preStop Sleep During Rolling Deploys (502 Rain)', sym: '502 Bad Gateway / Connection Refused on every deployment.', cause: 'SIGTERM hits Java before EndpointSlice removal propagates to Envoy/kube-proxy.', bad: 'No lifecycle.preStop hook configured', fix: 'Add lifecycle.preStop: sleep 10 + server.shutdown=graceful + terminationGracePeriodSeconds: 45.' },
+        { id: 8, cat: 'jvm', sev: 'Catastrophic', title: 'Virtual Threads Starving HikariCP Connection Pool', sym: 'SQLTransientConnectionException under sudden traffic spikes.', cause: 'Virtual Threads provide zero backpressure; 10k threads contend for 20 DB sockets.', bad: 'spring.threads.virtual.enabled=true with no Semaphore bulkhead', fix: 'Guard DB/downstream calls with a Semaphore(24) or Resilience4j SemaphoreBulkhead.' },
+        { id: 9, cat: 'data', sev: 'Catastrophic', title: 'Dual-Write Without Transactional Outbox', sym: 'Order saved in PostgreSQL, but Kafka event silently vanished.', cause: 'JVM crashed between db.save() and kafkaTemplate.send().', bad: 'orderRepo.save(o); kafka.send("orders", o);', fix: 'Use Transactional Outbox (Spring Modulith event_publication or Debezium CDC).' },
+        { id: 10, cat: 'data', sev: 'Catastrophic', title: 'Debezium Idle Replication Slot Filling PG Disk to 100%', sym: 'PostgreSQL crashes with No Space Left on Device.', cause: 'Idle table slot pins WAL segments indefinitely while other tables churn.', bad: 'Debezium PostgresConnector without heartbeat.interval.ms', fix: 'Set heartbeat.interval.ms + heartbeat.action.query + PG max_slot_wal_keep_size.' },
+        { id: 11, cat: 'jvm', sev: 'High', title: 'Off-Heap DirectByteBuf / Metaspace OOMKilled (Exit 137)', sym: 'Pods silently restart at 55% heap with no Java OOM log.', cause: 'Heap sized to 90% of container RAM, starving Metaspace & Netty Direct buffers.', bad: '-XX:MaxRAMPercentage=90.0', fix: 'Set -XX:MaxRAMPercentage=75.0, -XX:MaxDirectMemorySize, and MALLOC_ARENA_MAX=2.' },
+        { id: 12, cat: 'arch', sev: 'Catastrophic', title: 'Unbounded Retry Storm Amplification Across Hops', sym: 'Minor blip turns into 256x internal DDoS.', cause: '3 retries across 4 layers with no jitter or Circuit Breaker.', bad: 'Retry configured at Gateway, Order, Pricing, and Inventory', fix: 'Retry only at one layer with Full Jitter, Retry Budgets (10%), and outer Circuit Breakers.' },
+        { id: 13, cat: 'grpc', sev: 'High', title: 'Using double/float in Protobuf or JSON for Money', sym: 'Accounting reconciliation fails by $0.01 per 10,000 orders.', cause: 'IEEE-754 binary floating-point cannot represent decimal fractions exactly.', bad: 'double price = 1; // in .proto', fix: 'Use Money { string currency; int64 units; int32 nanos; } and Java BigDecimal.' },
+        { id: 14, cat: 'grpc', sev: 'High', title: 'Blocking I/O Inside Netty EventLoop Threads', sym: 'Server throughput collapses to 20 RPS under light load.', cause: 'JDBC or Thread.sleep() stalls the shared Netty I/O event loop.', bad: 'Default directExecutor() on blocking gRPC service', fix: 'Configure gRPC server with executor(Executors.newVirtualThreadPerTaskExecutor()).' },
+        { id: 15, cat: 'data', sev: 'Subtle', title: 'Distributed Locks Without Monotonic Fencing Tokens', sym: 'Rare race condition overwrites newer balance with stale data.', cause: 'JVM GC pause outlives Redis lock TTL; stale writer resumes and commits.', bad: 'if (redisLock.tryLock()) repo.save(state);', fix: 'Pass monotonic fencing_token to DB: WHERE last_fencing_token < :token.' },
+        { id: 16, cat: 'jvm', sev: 'Subtle', title: 'ThreadLocal Memory Leaks with Virtual Threads', sym: 'Heap grows linearly with concurrent requests until OOM.', cause: 'Caching heavy objects in ThreadLocal across 500,000 Virtual Threads.', bad: 'private static final ThreadLocal<byte[]> BUF = ...', fix: 'Migrate to Java 25 ScopedValue (immutable, bounded lifetime).' },
+        { id: 17, cat: 'data', sev: 'High', title: 'Hibernate spring.jpa.open-in-view=true in Production', sym: 'HikariCP exhausted during slow downstream HTTP calls.', cause: 'OSIV holds a DB connection open for the entire HTTP request lifecycle.', bad: 'spring.jpa.open-in-view: true (Spring Boot default!)', fix: 'Explicitly set spring.jpa.open-in-view: false in every service.' },
+        { id: 18, cat: 'grpc', sev: 'High', title: 'Unbounded gRPC Streaming Without isReady() Backpressure', sym: 'Direct buffer OOM when a mobile/slow client subscribes.', cause: 'Tight loop calling observer.onNext() ignores HTTP/2 flow control.', bad: 'while (iter.hasNext()) observer.onNext(iter.next());', fix: 'Use ServerCallStreamObserver.isReady() + setOnReadyHandler().' },
+        { id: 19, cat: 'kafka', sev: 'Catastrophic', title: 'Kafka acks=1 / Missing min.insync.replicas=2', sym: 'Acknowledged financial orders vanish after a broker crash.', cause: 'Leader acks before followers replicate, then crashes before sync.', bad: 'acks=1, min.insync.replicas=1', fix: 'Enforce replication.factor=3, min.insync.replicas=2, acks=all.' },
+        { id: 20, cat: 'arch', sev: 'Subtle', title: 'Relying on Wall-Clock Timestamps for Event Ordering', sym: 'Out-of-order state transitions overwrite newer events.', cause: 'NTP clock skew across K8s nodes causes Instant.now() to jump backward.', bad: 'ORDER BY created_at DESC across distributed producers', fix: 'Order by Kafka partition offset, aggregate version numbers, or Lamport/HLC clocks.' }
+      ];
+
+      let sinCat = 'all';
+      const sinsList = document.getElementById('sins-list');
+      const sinSearch = document.getElementById('sin-search');
+      const sinSev = document.getElementById('sin-sev');
+
+      function renderSins() {
+        const q = sinSearch.value.trim().toLowerCase();
+        const sev = sinSev.value;
+        sinsList.innerHTML = '';
+        const filtered = sins.filter(s => {
+          if (sinCat !== 'all' && s.cat !== sinCat) return false;
+          if (sev !== 'all' && s.sev !== sev) return false;
+          if (q && !(s.title + ' ' + s.sym + ' ' + s.cause + ' ' + s.fix).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        if (!filtered.length) {
+          sinsList.innerHTML = '<div class="text-xs text-mut p-4 surface-card">No matching Deadly Sins found.</div>';
+          return;
+        }
+        filtered.forEach(s => {
+          const badgeCls = s.sev === 'Catastrophic' ? 'badge-rose' : (s.sev === 'High' ? 'badge-amber' : 'badge-cyan');
+          const card = document.createElement('div');
+          card.className = 'sin-card surface-card overflow-hidden';
+          card.innerHTML = `
+            <button class="w-full text-left px-4 py-3 flex items-center justify-between gap-3 hover:bg-white/5 transition-colors">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono text-xs font-bold text-rose-400">#${String(s.id).padStart(2, '0')}</span>
+                <span class="font-bold text-sm truncate">${s.title}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="badge ${badgeCls}">${s.sev}</span>
+                <svg class="sin-chevron w-4 h-4 text-mut transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </div>
+            </button>
+            <div class="sin-body px-4 pb-4 pt-2 border-t border-sub text-xs space-y-2">
+              <div><strong class="text-rose-400">Prod Symptom:</strong> <span class="text-sec">${s.sym}</span></div>
+              <div><strong class="text-amber-400">Root Cause:</strong> <span class="text-sec">${s.cause}</span></div>
+              <div class="p-2 rounded bg-rose-950/40 border border-rose-500/25 font-mono text-[11px] text-rose-300"><strong>Broken:</strong> ${s.bad}</div>
+              <div class="p-2 rounded bg-emerald-950/40 border border-emerald-500/25 text-emerald-300"><strong>Battle-Tested Fix:</strong> ${s.fix}</div>
+            </div>
+          `;
+          card.querySelector('button').addEventListener('click', () => card.classList.toggle('open'));
+          sinsList.appendChild(card);
+        });
+      }
+      renderSins();
+
+      document.querySelectorAll('.sin-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sinCat = btn.dataset.cat;
+          document.querySelectorAll('.sin-cat-btn').forEach(b => b.className = 'sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-sub text-mut');
+          btn.className = 'sin-cat-btn px-2.5 py-1 rounded-lg text-xs font-mono font-bold border border-sky-400 bg-sky-500/15 text-sky-400';
+          renderSins();
+        });
+      });
+      sinSearch.addEventListener('input', renderSins);
+      sinSev.addEventListener('change', renderSins);
+
+      // Global Full-Text Search
+      const gSearch = document.getElementById('global-search');
+      const gDrop = document.getElementById('search-dropdown');
+      gSearch.addEventListener('input', () => {
+        const q = gSearch.value.trim().toLowerCase();
+        if (!q) { gDrop.classList.add('hidden'); return; }
+        const hits = [];
+        chapters.forEach((ch, idx) => {
+          const text = document.getElementById(ch.id).innerText.toLowerCase();
+          if (text.includes(q)) hits.push({ label: `${ch.num}. ${ch.title}`, idx });
+        });
+        gDrop.classList.remove('hidden');
+        if (!hits.length) {
+          gDrop.innerHTML = '<div class="text-[11px] text-mut p-2">No matches found.</div>';
+          return;
+        }
+        gDrop.innerHTML = hits.map(h => `
+          <button class="w-full text-left px-2 py-1.5 rounded hover:bg-sky-500/15 text-xs flex justify-between items-center" data-idx="${h.idx}">
+            <span class="font-semibold truncate">${h.label}</span>
+            <span class="text-[10px] font-mono text-sky-400">Jump</span>
+          </button>
+        `).join('');
+        gDrop.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+          showChapter(Number(b.dataset.idx));
+          gDrop.classList.add('hidden');
+          gSearch.value = '';
+          closeSidebar();
+        }));
+      });
+
+      // Hash load
+      const hash = window.location.hash.replace('#', '');
+      const initIdx = chapters.findIndex(c => c.id === hash);
+      showChapter(initIdx >= 0 ? initIdx : 0, false);
+    })();
+  </script>
+</body>
+</html>
