@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Accept an order atomically</title><style>
+:root{
+  --bg:#faf6f0; --surface:#ffffff; --surface-2:#f2ebe1; --surface-3:#e6dccf;
+  --ink:#211813; --text:#382a22; --muted:#705f54; --line:#e3d7c8;
+  --t900:#1b3b3a; --t800:#225452; --t700:#2b6b68; --t600:#3d8580; --t500:#5ea099;
+  --t400:#87bbb2; --t300:#a3c1ad; --t200:#cbe0d5; --t100:#e3f0ea; --t50:#f2f8f5;
+  --coral:#b85633; --coral-bg:#fdf2ec; --coral-line:#efc8b4;
+  --code-bg:#1c1512; --code-text:#f3eae0; --code-line:#332721;
+  --link:#2b6b68;
+  --shadow:0 1px 2px rgba(33,24,19,.06), 0 6px 20px rgba(33,24,19,.07);
+  --radius:14px;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif:ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono:ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14100e; --surface:#1d1714; --surface-2:#261e1a; --surface-3:#322722;
+    --ink:#f7efe6; --text:#e3d6c8; --muted:#a69587; --line:#3a2e27;
+    --coral:#ee8c68; --coral-bg:#2b1812; --coral-line:#5b3022;
+    --code-bg:#0f0b09; --code-line:#2a201b;
+    --link:#9ccac0;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 22px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:16px}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.65; -webkit-font-smoothing:antialiased}
+@media (max-width:480px){body{font-size:17px}}
+a{color:var(--link); text-decoration-thickness:1px; text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--t500); outline-offset:3px}
+::selection{background:var(--t200); color:var(--t900)}
+header{position:relative; overflow:hidden; color:#fbf6f0; background-color:#1c1410; background-image:linear-gradient(104deg, rgba(22,15,11,.90) 0%, rgba(28,19,14,.74) 46%, rgba(29,63,61,.44) 100%), url('../../../assets/impasto-cortado.webp'); background-size:cover; background-position:center right; border-bottom:3px solid rgba(163,193,173,.42)}
+header .net{position:absolute; inset:0; display:none; pointer-events:none; width:100%; height:100%}
+.head{position:relative; max-width:760px; margin:auto; padding:22px 22px 42px}
+.mast{display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.16); padding-bottom:12px; color:var(--t200); letter-spacing:.12em; font:700 12px/1.5 var(--mono); text-transform:uppercase}
+.hero{display:grid; grid-template-columns:1.15fr 1fr; gap:28px; align-items:center; padding-top:30px}
+h1,h2,h3{color:var(--ink); line-height:1.2}
+h1{font-family:var(--serif); font-weight:700; font-size:clamp(36px,6.5vw,54px); line-height:1.05; letter-spacing:-.01em; margin:0; color:#fff}
+h1 em{color:var(--t300); font-style:italic}
+.hero p{color:#ece0d4; font-size:18.5px; line-height:1.55; margin:16px 0 0}
+.plate{background:rgba(20,14,11,.66); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:16px 18px; backdrop-filter:blur(6px)}
+.plate small,.tag,figcaption,.menu b,.erd span,.sim small,.download{font-family:var(--mono)}
+.plate small{color:var(--t200); font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:700}
+.trace{display:grid; grid-template-columns:64px 1fr; gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.14); font:13px/1.45 var(--mono); color:#fbf6f0}
+.trace:first-of-type{margin-top:10px}
+.trace b{color:var(--t300)}
+.shell{max-width:740px; margin:auto; padding:28px 22px 80px}
+.menu{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin:0 0 28px; box-shadow:var(--shadow)}
+.menu-title{font-family:var(--serif); font-size:22px; font-weight:700; color:var(--ink); margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.menu-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px 20px}
+.menu b{display:block; font-family:var(--sans); font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--t700); margin:0 0 6px}
+@media (prefers-color-scheme: dark){ .menu b{color:var(--t300)} }
+.menu a{display:block; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.35; border-radius:8px; padding:5px 8px}
+.menu a:hover{color:var(--ink); background:var(--surface-2)}
+.tag{display:inline-block; font-family:var(--sans); font-size:12.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--t700); background:var(--t100); border-radius:8px; padding:3px 9px; margin-bottom:8px}
+@media (prefers-color-scheme: dark){ .tag{background:var(--surface-3); color:var(--t300)} }
+main{min-width:0}
+section{border-top:1px solid var(--line); padding:32px 0 36px; scroll-margin-top:16px}
+section:first-child{border-top:0; padding-top:8px}
+h2{font-family:var(--serif); font-size:31px; line-height:1.2; font-weight:700; letter-spacing:-.005em; margin:4px 0 10px}
+h3{font-size:21px; line-height:1.25; margin:28px 0 8px}
+p{margin:0 0 16px}
+strong{color:var(--ink)}
+.deck{font-size:19.5px; color:var(--ink); margin-bottom:18px}
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:20px 0; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow)}
+table{border-collapse:collapse; width:100%; font-size:15.5px; line-height:1.45; text-align:left}
+td,th{padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--surface-2); color:var(--ink); font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:650; color:var(--ink); min-width:105px}
+aside,.sim{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--t500); border-radius:12px; padding:16px 18px 14px; margin:22px 0; box-shadow:var(--shadow)}
+aside p{margin:6px 0 0}
+details{border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; margin:14px 0; box-shadow:var(--shadow)}
+summary{cursor:pointer; color:var(--ink); font-weight:700; overflow-wrap:anywhere}
+details[open]>summary{margin-bottom:10px}
+.code{margin:20px 0; background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.code figcaption{background:#271e19; color:#a3c1ad; border-bottom:1px solid var(--code-line); padding:7px 14px; font-size:12.5px; letter-spacing:.04em}
+@media (prefers-color-scheme: dark){ .code figcaption{background:#16100e} }
+.code pre{margin:0; padding:14px 16px 16px; overflow:auto; font:13.4px/1.6 var(--mono)}
+.code pre code{font:inherit; background:none; border:0; padding:0; color:inherit}
+p code,td code,li code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; overflow-wrap:anywhere}
+.erd{display:flex; align-items:center; justify-content:space-around; gap:12px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin:20px 0}
+.erd div{flex:1; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.erd b,.erd span{display:block; padding:4px 12px}
+.erd b{background:var(--t700); color:#fff; padding:8px 12px}
+.erd span{font-size:13px; color:var(--text)}
+.erd strong{color:var(--t600); white-space:nowrap}
+@media (prefers-color-scheme: dark){ .erd strong{color:var(--t300)} }
+.download{display:inline-block; padding:10px 16px; background:var(--t700); color:#fff; text-decoration:none; border-radius:10px; font-family:var(--sans); font-weight:650; font-size:15px}
+.download:hover{background:var(--t800)}
+.sim label{display:block; font-weight:700; color:var(--ink)}
+.sim output{color:var(--t700); font-family:var(--mono); font-weight:700}
+@media (prefers-color-scheme: dark){ .sim output{color:var(--t300)} }
+.sim input{width:100%; accent-color:var(--t600); height:36px}
+.meters{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0; font-size:14px}
+.meters b{display:block; font-family:var(--serif); font-size:36px; color:var(--ink); line-height:1.1}
+.meters i{display:block; height:8px; border-radius:999px; background:linear-gradient(90deg,var(--t500),var(--t700)); min-width:4px; margin:6px 0}
+.sim small{color:var(--muted)}
+.ref,.source{font-size:15px}
+.code .k,.code .kd,.code .kn,.code .kt,.code .kr{color:#8cc7bc; font-weight:600}
+.code .s,.code .s1,.code .s2,.code .sa{color:#f2c97d}
+.code .c,.code .c1,.code .cm{color:#9e8b7d; font-style:italic}
+.code .mi,.code .m{color:#f0b37e}
+.code .nd,.code .nf{color:#f29e7e}
+.code .nt{color:#8cc7bc}
+.code .na{color:#d6eee8}
+footer{max-width:740px; margin:0 auto; padding:24px 22px 60px; border-top:1px solid var(--line); text-align:right; font-size:14.5px; color:var(--muted)}
+footer a{color:var(--link)}
+@media(max-width:700px){.hero{grid-template-columns:1fr; padding-top:24px; gap:20px}.erd{flex-direction:column}.erd div{width:100%}th,td{padding:8px 10px}.scroll table{min-width:480px}.meters{gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+@media print{body{font-size:10pt;background:white;color:black}.menu,footer,.download,input,header .net{display:none}.shell,.hero{display:block;max-width:100%}.plate{display:none}.code pre{white-space:pre-wrap}.code,aside,tr,.erd{break-inside:avoid}header{background:white;color:#111}.hero p,h1,h1 em{color:#111}h2,h3{break-after:avoid}.scroll{overflow:visible}section{padding:12px 0}}
+
+.hero h1, header#title-block-header h1.title, header h1 { text-shadow: 0 2px 16px rgba(15,10,8,.55); }
+
+/* Full-width responsive layout */
+.wrap, .layout, .shell, .head, .hero-in, .hero-inner, main, footer, .footer .shell, .foot .wrap, footer .wrap {
+  max-width: 100% !important;
+  width: 100%;
+}
+main, .wrap, .shell, .layout, .head, .mast, footer, header.hero, .hero {
+  padding-inline: clamp(20px, 3vw, 48px);
+}
+.wrap main, .layout main, .shell main,
+.hero .wrap, .hero .shell, .mast .wrap, .mast .shell,
+.head .mast, .head .hero,
+footer .wrap, .footer .shell, .foot .wrap,
+.hero .hero-in, .hero .hero-inner {
+  padding-inline: 0;
+}
+header#title-block-header { padding-inline: clamp(20px, 3vw, 48px) !important; }
+.level { margin-inline: 0; border-radius: 18px; }
+.hero p.lede, .hero .lede, .lede, .subtitle, .level p { max-width: 75ch; }
+.map { max-width: 960px; }
+figure svg { max-height: 520px; width: auto; max-width: 100%; margin-inline: auto; }
+
+/* Complete Pygments token palette for Coffee + Cambridge Blue/Teal */
+.code .kc{color:#8cc7bc; font-weight:600}
+.code .nb{color:#a3c1ad}
+.code .nc,.code .nn{color:#fbf6f0; font-weight:600}
+.code .nv{color:#d6eee8}
+.code .l,.code .l-Scalar,.code .l-Scalar-Plain{color:#f2c97d}
+.code .o,.code .ow,.code .p,.code .p-Indicator{color:#cbe0d5}
+.code .n,.code .w{color:inherit}
+
+section > p, section > ul, section > ol {max-width:76ch}
+.hero > *, .trace > *, .menu-grid > * {min-width:0}
+.trace span, a, :not(pre) > code {overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+.shell{display:block}.shell main{min-width:0}.shell>nav,main>section,.turn{max-width:1120px;margin-inline:auto}
+main>section{padding-block:clamp(22px,3vw,42px);border-bottom:1px solid var(--line)}
+main>section>p{max-width:82ch}main>section>p:first-of-type{font-size:1.04em}
+figure,pre{min-width:0;margin-inline:0}.code pre{white-space:pre;overflow:auto;max-width:100%;font-size:clamp(12px,1.3vw,15px);line-height:1.6;tab-size:4}
+figure.code{max-width:100%;overflow:hidden}.code figcaption{overflow-wrap:anywhere;letter-spacing:.025em}
+nav.course{padding:1.2rem 0;display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:baseline}.course a,.turn a{font-weight:650}
+ol.read{list-style:none;counter-reset:part;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.65rem;padding:0;max-width:none}
+ol.read li{counter-increment:part;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--t600);border-radius:10px;padding:.85rem 1rem;margin:0}
+ol.read li:before{content:"LESSON 0" counter(part);display:block;font:700 .72rem var(--mono);color:var(--muted);margin-bottom:.4rem}
+ol.read a{font-weight:700}.turn{padding:25px 0 45px;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+figure.instrument{background:var(--surface-2);border:1px solid var(--line);padding:clamp(14px,2.5vw,30px);border-radius:14px}
+.instrument figcaption{font:700 1.25rem var(--serif);color:var(--ink);margin-bottom:1rem}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.lanes div,.branch{background:var(--surface);border-left:4px solid var(--t600);padding:14px;border-radius:5px}
+.lanes b,.branch b{display:block;color:var(--ink)}.lanes small,.branch small{display:block;color:var(--muted)}
+.scale{height:15px;display:flex;margin:4px 0 14px;border-radius:6px;overflow:hidden}.scale i{background:var(--t600)}.scale em{background:#d08a51}.scale strong{background:#725d83}
+.track{margin:10px 0}.branch{margin:8px 0}.branch.alt{border-color:var(--coral)}.instrument button{font:650 1rem var(--sans);border:1px solid var(--t600);background:var(--surface);color:var(--link);padding:8px 14px;border-radius:8px;margin:4px;cursor:pointer}.instrument button:disabled{opacity:.45;cursor:default}
+.instrument output{display:block;padding:12px;background:var(--surface);border-radius:8px;margin-top:8px;font:600 .95rem/1.55 var(--mono)}
+.scroll{width:100%;overflow:auto}table{width:100%}th,td{vertical-align:top}summary{cursor:pointer}
+@media(max-width:700px){.head,.hero,.shell,main{padding-inline:14px}.shell main{padding-inline:0}.course{font-size:.9rem}.plate{padding:14px}}
+</style></head><body id="top">
+<header><div class="head"><div class="mast"><span>Java engineering / Sterling OMS / 02 of 06</span></div>
+<div class="hero"><div><h1>Accept an order atomically</h1><p>Follow the first HTTP request through validation, a unique index and a local transaction that persists both the ticket and its outgoing command.</p></div>
+<div class="plate"><small>DESK TICKET / ALPHA</small><div class="trace"><b>PUT</b><span>100 units × 250 pence</span></div><div class="trace"><b>Commit</b><span>One order + one RESERVE</span></div><div class="trace"><b>Retry</b><span>Same UUID → same ticket</span></div></div>
+</div></div></header>
+<div class="shell"><nav aria-label="Lesson navigation" class="course"><a href="01%20Build%20the%20trading%20desk.html#reading-order">Workshop contents</a><a href="sterling-oms.zip" download>Download project</a><span>15–20 min guided reading</span></nav><main><details><summary>In this lesson</summary><ul><li><a href="#make-a-retry-mean-the-same-order">1. Make a retry mean the same order</a></li><li><a href="#design-the-atomic-write-on-paper">2. Design the atomic write on paper</a></li><li><a href="#put-a-message-contract-beside-the-code">3. Put a message contract beside the code</a></li><li><a href="#implement-the-api-and-first-transaction">4. Implement the API and first transaction</a></li><li><a href="#prove-the-http-boundary">5. Prove the HTTP boundary</a></li><li><a href="#inspect-the-rollback-boundary">6. Inspect the rollback boundary</a></li><li><a href="#technical-references">Technical references</a></li></ul></details><section id="make-a-retry-mean-the-same-order"><h2>1. Make a retry mean the same order</h2><p>Start with the Gradle build and local services from lesson one. Imagine the server commits the order and the Wi-Fi drops before the dealer receives the response. The server cannot distinguish a genuine second order from an HTTP retry if it assigns a fresh identifier on every attempt. Give the caller a UUID before transmission and require it to reuse the ID with the same immutable terms. The lab uses PUT /orders/{id} and returns 200 with the current durable ticket for both a first acceptance and an identical retry.</p>
+<p>Here, idempotent describes the business effect. Two response bodies may differ because Risk could approve the order between requests. Two deliberate purchases of the same quantity and price must have different IDs. In a multi-tenant system scope the identity to an authenticated client or account and authorise access before exposing a ticket. The loopback lab has a single trusted caller.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Request</th>
+<th>Existing stored terms</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>First A, 100 × 250p</td>
+<td>None</td>
+<td>One order and one reserve command</td>
+</tr>
+<tr class="even">
+<td>Retry A, 100 × 250p</td>
+<td>100 × 250p</td>
+<td>Return current state, add no command</td>
+</tr>
+<tr class="odd">
+<td>Reuse A, 101 × 250p</td>
+<td>100 × 250p</td>
+<td>HTTP 409, original order intact</td>
+</tr>
+<tr class="even">
+<td>Submit B, 100 × 250p</td>
+<td>A exists</td>
+<td>Independent order, eligible for another reservation</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="instrument"><figcaption>One PostgreSQL commit decides the fate of both rows</figcaption><div class="lanes"><div><small>Before</small><b>No A</b>The ID is free.</div><div><small>Inside transaction</small><b>A + RESERVE</b>Other sessions cannot see the pair yet.</div><div><small>Commit</small><b>Both visible</b>On rollback neither survives.</div></div></figure></section><section id="design-the-atomic-write-on-paper"><h2>2. Design the atomic write on paper</h2><p>At commit, one accepted ID must have exactly one matching intention to publish RESERVE. There are two failure windows if you send directly from the controller. Send first, then lose the database transaction: Risk may hold cash for an order Orders cannot find. Commit first, then lose the process before send: the order remains PENDING with no durable instruction. Adding a retry loop only helps while the process is alive and knows what to retry.</p>
+<p>An <strong>outbox</strong> is a local database table holding the exact message to send later. Insert the order and its outbox record through the same connection and commit them together. A poller will send the saved bytes. A second table, the <strong>inbox</strong>, records which deliveries have been applied locally. Its uniqueness constraint will matter when Kafka delivers the same application event twice.</p>
+<figure class="code"><figcaption>orders/src/main/resources/db/migration/V1__delivery.sql</figcaption><pre><code><span class="k">create</span><span class="w"> </span><span class="k">table</span><span class="w"> </span><span class="n">outbox</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">seq</span><span class="w"> </span><span class="nb">bigint</span><span class="w"> </span><span class="k">generated</span><span class="w"> </span><span class="n">always</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="k">identity</span><span class="w"> </span><span class="k">primary</span><span class="w"> </span><span class="k">key</span><span class="p">,</span>
+<span class="w">    </span><span class="n">event_id</span><span class="w"> </span><span class="n">uuid</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">unique</span><span class="p">,</span>
+<span class="w">    </span><span class="n">order_id</span><span class="w"> </span><span class="n">uuid</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">,</span>
+<span class="w">    </span><span class="n">topic</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">,</span>
+<span class="w">    </span><span class="n">body</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="p">,</span>
+<span class="w">    </span><span class="n">created_at</span><span class="w"> </span><span class="n">timestamptz</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="n">now</span><span class="p">(),</span>
+<span class="w">    </span><span class="n">sent_at</span><span class="w"> </span><span class="n">timestamptz</span>
+<span class="p">);</span>
+<span class="k">create</span><span class="w"> </span><span class="k">index</span><span class="w"> </span><span class="n">pending_delivery</span><span class="w"> </span><span class="k">on</span><span class="w"> </span><span class="n">outbox</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span><span class="w"> </span><span class="k">where</span><span class="w"> </span><span class="n">sent_at</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="k">null</span><span class="p">;</span>
+<span class="k">create</span><span class="w"> </span><span class="k">table</span><span class="w"> </span><span class="n">inbox</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">event_id</span><span class="w"> </span><span class="n">uuid</span><span class="w"> </span><span class="k">primary</span><span class="w"> </span><span class="k">key</span><span class="p">,</span>
+<span class="w">    </span><span class="n">received_at</span><span class="w"> </span><span class="n">timestamptz</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">default</span><span class="w"> </span><span class="n">now</span><span class="p">()</span>
+<span class="p">);</span></code></pre></figure><p>Create the identical V1__delivery.sql under risk/src/main/resources/db/migration. The tables live in separate physical databases. Each service gets its own event history and independent Flyway schema history. The generated sequence is an efficient polling index. Its value is allocated before commit and may have gaps. Do not treat it as a global causal order across concurrent transactions.</p>
+<figure class="code"><figcaption>orders/src/main/resources/db/migration/V2__orders.sql</figcaption><pre><code><span class="k">create</span><span class="w"> </span><span class="k">table</span><span class="w"> </span><span class="n">orders</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="n">id</span><span class="w"> </span><span class="n">uuid</span><span class="w"> </span><span class="k">primary</span><span class="w"> </span><span class="k">key</span><span class="p">,</span>
+<span class="w">    </span><span class="n">quantity</span><span class="w"> </span><span class="nb">integer</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">check</span><span class="w"> </span><span class="p">(</span><span class="n">quantity</span><span class="w"> </span><span class="k">between</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="mi">1000</span><span class="p">),</span>
+<span class="w">    </span><span class="n">price_pence</span><span class="w"> </span><span class="nb">integer</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">check</span><span class="w"> </span><span class="p">(</span><span class="n">price_pence</span><span class="w"> </span><span class="k">between</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="mi">100000</span><span class="p">),</span>
+<span class="w">    </span><span class="k">state</span><span class="w"> </span><span class="nb">text</span><span class="w"> </span><span class="k">not</span><span class="w"> </span><span class="k">null</span><span class="w"> </span><span class="k">check</span><span class="w"> </span><span class="p">(</span><span class="k">state</span><span class="w"> </span><span class="k">in</span>
+<span class="w">        </span><span class="p">(</span><span class="s1">'PENDING'</span><span class="p">,</span><span class="s1">'READY'</span><span class="p">,</span><span class="s1">'REJECTED'</span><span class="p">,</span><span class="s1">'CAPTURING'</span><span class="p">,</span><span class="s1">'RELEASING'</span><span class="p">,</span><span class="s1">'FILLED'</span><span class="p">,</span><span class="s1">'CANCELLED'</span><span class="p">))</span>
+<span class="p">);</span></code></pre></figure><p>A PostgreSQL check constraint repeats the bounds enforced at the API. It protects writes from another code path, migration or operator. Using integer pence makes 100 × 250 exactly 25,000. Casting one operand to long before multiplying also avoids 32-bit overflow if you widen the input limits later. A multi-currency system needs an explicit currency and scale policy, especially for price ticks finer than the settlement unit. Keep calculation precision separate from rounding at settlement.</p>
+<p>A migration is versioned history. After V2 has been applied, introduce V3 to evolve the table. Editing a deployed V2 changes its checksum and breaks the ability to reconstruct what another instance ran. For a live rollout introduce readable nullable fields or compatible defaults, backfill in bounded batches and tighten constraints after all writers understand them.</p>
+</section><section id="put-a-message-contract-beside-the-code"><h2>3. Put a message contract beside the code</h2>
+<figure class="code"><figcaption>messaging/src/main/java/desk/messaging/Wire.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.messaging</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.core.JsonProcessingException</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">com.fasterxml.jackson.databind.ObjectMapper</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.UUID</span><span class="p">;</span>
+
+<span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">Wire</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">version</span><span class="p">,</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">eventId</span><span class="p">,</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">orderId</span><span class="p">,</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">amount</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">enum</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">RESERVE</span><span class="p">,</span><span class="w"> </span><span class="n">RESERVED</span><span class="p">,</span><span class="w"> </span><span class="n">DECLINED</span><span class="p">,</span><span class="w"> </span><span class="n">CAPTURE</span><span class="p">,</span><span class="w"> </span><span class="n">CAPTURED</span><span class="p">,</span><span class="w"> </span><span class="n">RELEASE</span><span class="p">,</span><span class="w"> </span><span class="n">RELEASED</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Wire</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">version</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">eventId</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">orderId</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">kind</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="kc">null</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">amount</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Invalid v1 envelope"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Wire</span><span class="w"> </span><span class="nf">next</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="n">Kind</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="n">pence</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Wire</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">UUID</span><span class="p">.</span><span class="na">randomUUID</span><span class="p">(),</span><span class="w"> </span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="n">kind</span><span class="p">,</span><span class="w"> </span><span class="n">pence</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="w"> </span><span class="n">JSON</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ObjectMapper</span><span class="p">();</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="nf">encode</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">JSON</span><span class="p">.</span><span class="na">writeValueAsString</span><span class="p">(</span><span class="k">this</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">JsonProcessingException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="n">e</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="n">Wire</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">text</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">try</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">JSON</span><span class="p">.</span><span class="na">readValue</span><span class="p">(</span><span class="n">text</span><span class="p">,</span><span class="w"> </span><span class="n">Wire</span><span class="p">.</span><span class="na">class</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="k">catch</span><span class="w"> </span><span class="p">(</span><span class="n">JsonProcessingException</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Invalid JSON"</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+<figure class="code"><figcaption>messaging/src/main/java/desk/messaging/Transport.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.messaging</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.apache.kafka.clients.admin.NewTopic</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.context.annotation.*</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.kafka.config.TopicBuilder</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.kafka.listener.DefaultErrorHandler</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.util.backoff.FixedBackOff</span><span class="p">;</span>
+
+<span class="nd">@Configuration</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Transport</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">COMMANDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"risk.commands.v1"</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">REPLIES</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"risk.replies.v1"</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@Bean</span><span class="w"> </span><span class="n">NewTopic</span><span class="w"> </span><span class="nf">commands</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">topic</span><span class="p">(</span><span class="n">COMMANDS</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@Bean</span><span class="w"> </span><span class="n">NewTopic</span><span class="w"> </span><span class="nf">replies</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">topic</span><span class="p">(</span><span class="n">REPLIES</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="n">NewTopic</span><span class="w"> </span><span class="nf">topic</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">name</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">TopicBuilder</span><span class="p">.</span><span class="na">name</span><span class="p">(</span><span class="n">name</span><span class="p">).</span><span class="na">partitions</span><span class="p">(</span><span class="mi">3</span><span class="p">).</span><span class="na">replicas</span><span class="p">(</span><span class="mi">1</span><span class="p">).</span><span class="na">build</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@Bean</span><span class="w"> </span><span class="n">DefaultErrorHandler</span><span class="w"> </span><span class="nf">errors</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">handler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">DefaultErrorHandler</span><span class="p">(</span><span class="k">new</span><span class="w"> </span><span class="n">FixedBackOff</span><span class="p">(</span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="n">FixedBackOff</span><span class="p">.</span><span class="na">UNLIMITED_ATTEMPTS</span><span class="p">));</span>
+<span class="w">        </span><span class="n">handler</span><span class="p">.</span><span class="na">setClassifications</span><span class="p">(</span><span class="n">java</span><span class="p">.</span><span class="na">util</span><span class="p">.</span><span class="na">Map</span><span class="p">.</span><span class="na">of</span><span class="p">(</span><span class="n">Exception</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="kc">true</span><span class="p">),</span><span class="w"> </span><span class="kc">true</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">handler</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure><p>The order ID identifies the business object. The event ID identifies one logical message across all transmission attempts. A reply receives a new event ID and retains the order ID. The version identifies the envelope format, while kind determines the command or fact. The compact constructor rejects unusable values as Jackson constructs the record. Consumers in this tutorial intentionally reject unknown fields or message kinds. A rolling upgrade therefore needs a compatible reader first, or a parallel versioned topic. A Java library shared at build time cannot force two running services to upgrade together.</p>
+<p>The two new-topic beans declare the topology on startup. Three partitions allow up to three active consumer threads in one group for a single topic. One listener instance uses one thread by default. Additional partitions do not make that one listener execute three calls simultaneously. The error policy retries a failing record indefinitely with a delay. Later we will see why silently skipping a capture operation is dangerous and why indefinite retry also needs operational ownership.</p>
+<figure class="code"><figcaption>messaging/src/main/java/desk/messaging/Delivery.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.messaging</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">lombok.RequiredArgsConstructor</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.core.JdbcTemplate</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Component</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.transaction.annotation.*</span><span class="p">;</span>
+
+<span class="nd">@Component</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="nd">@Transactional</span><span class="p">(</span><span class="n">propagation</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Propagation</span><span class="p">.</span><span class="na">MANDATORY</span><span class="p">)</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Delivery</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JdbcTemplate</span><span class="w"> </span><span class="n">db</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="nf">first</span><span class="p">(</span><span class="n">Wire</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"insert into inbox(event_id) values (?) on conflict do nothing"</span><span class="p">,</span>
+<span class="w">                         </span><span class="n">e</span><span class="p">.</span><span class="na">eventId</span><span class="p">())</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">enqueue</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="n">topic</span><span class="p">,</span><span class="w"> </span><span class="n">Wire</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"insert into outbox(event_id,order_id,topic,body) values (?,?,?,?)"</span><span class="p">,</span>
+<span class="w">                  </span><span class="n">e</span><span class="p">.</span><span class="na">eventId</span><span class="p">(),</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">orderId</span><span class="p">(),</span><span class="w"> </span><span class="n">topic</span><span class="p">,</span><span class="w"> </span><span class="n">e</span><span class="p">.</span><span class="na">encode</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure><p>MANDATORY catches a call to enqueue or first without an existing transaction. It expresses a precondition on the delivery helper. Starting a separate transaction here would let a message survive a rolled-back order. The JDBC template picks up Spring's transaction-bound connection for the current data source. Store the encoded envelope at creation so a future serializer upgrade cannot quietly change an old queued command during retry.</p>
+</section><section id="implement-the-api-and-first-transaction"><h2>4. Implement the API and first transaction</h2><p>Create both files below. Start with submit and get. The decision and reply methods are included so the file compiles as printed and you can return to the same class in lesson five.</p>
+<figure class="code"><figcaption>orders/src/main/java/desk/orders/OrderBook.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.orders</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">desk.messaging.*</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.UUID</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lombok.RequiredArgsConstructor</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.core.JdbcTemplate</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.http.HttpStatus</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Service</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.transaction.annotation.Transactional</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.server.ResponseStatusException</span><span class="p">;</span>
+<span class="kn">import static</span><span class="w"> </span><span class="nn">desk.messaging.Wire.Kind.*</span><span class="p">;</span>
+
+<span class="nd">@Service</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">OrderBook</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JdbcTemplate</span><span class="w"> </span><span class="n">db</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">Delivery</span><span class="w"> </span><span class="n">delivery</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">Terms</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">quantity</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">pricePence</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">public</span><span class="w"> </span><span class="kt">long</span><span class="w"> </span><span class="nf">amount</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">long</span><span class="p">)</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pricePence</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">record</span> <span class="nc">Ticket</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">quantity</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">pricePence</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">state</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kt">long</span><span class="w"> </span><span class="nf">amount</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="p">(</span><span class="kt">long</span><span class="p">)</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">pricePence</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="na">query</span><span class="p">(</span><span class="s">"select quantity,price_pence,state from orders where id=?"</span><span class="p">,</span>
+<span class="w">            </span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Ticket</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="n">r</span><span class="p">.</span><span class="na">getInt</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="n">r</span><span class="p">.</span><span class="na">getInt</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span><span class="n">r</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="mi">3</span><span class="p">)),</span><span class="w"> </span><span class="n">id</span><span class="p">)</span>
+<span class="w">            </span><span class="p">.</span><span class="na">stream</span><span class="p">().</span><span class="na">findFirst</span><span class="p">().</span><span class="na">orElseThrow</span><span class="p">(()</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">NOT_FOUND</span><span class="p">));</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Terms</span><span class="w"> </span><span class="n">terms</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">terms</span><span class="p">.</span><span class="na">quantity</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">quantity</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1000</span><span class="w"> </span><span class="o">||</span>
+<span class="w">            </span><span class="n">terms</span><span class="p">.</span><span class="na">pricePence</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">pricePence</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">100000</span><span class="p">)</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">BAD_REQUEST</span><span class="p">,</span><span class="w"> </span><span class="s">"Terms outside lab limits"</span><span class="p">);</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">inserted</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">            insert into orders(id,quantity,price_pence,state) values (?,?,?,'PENDING')</span>
+<span class="s">            on conflict (id) do nothing</span>
+<span class="s">            """</span><span class="p">,</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">quantity</span><span class="p">(),</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">pricePence</span><span class="p">());</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">saved</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">saved</span><span class="p">.</span><span class="na">quantity</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">quantity</span><span class="p">()</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">saved</span><span class="p">.</span><span class="na">pricePence</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">pricePence</span><span class="p">())</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">CONFLICT</span><span class="p">,</span><span class="w"> </span><span class="s">"Order ID already has different terms"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">inserted</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">            </span><span class="n">delivery</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="n">Transport</span><span class="p">.</span><span class="na">COMMANDS</span><span class="p">,</span><span class="w"> </span><span class="n">Wire</span><span class="p">.</span><span class="na">next</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">RESERVE</span><span class="p">,</span><span class="w"> </span><span class="n">terms</span><span class="p">.</span><span class="na">amount</span><span class="p">()));</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">saved</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">Ticket</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="kt">boolean</span><span class="w"> </span><span class="n">fill</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">next</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"CAPTURING"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"RELEASING"</span><span class="p">;</span>
+<span class="w">        </span><span class="kt">int</span><span class="w"> </span><span class="n">won</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"update orders set state=? where id=? and state='READY'"</span><span class="p">,</span><span class="n">next</span><span class="p">,</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">won</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">            </span><span class="n">delivery</span><span class="p">.</span><span class="na">enqueue</span><span class="p">(</span><span class="n">Transport</span><span class="p">.</span><span class="na">COMMANDS</span><span class="p">,</span><span class="w"> </span><span class="n">Wire</span><span class="p">.</span><span class="na">next</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">fill</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">CAPTURE</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">RELEASE</span><span class="p">,</span><span class="w"> </span><span class="n">order</span><span class="p">.</span><span class="na">amount</span><span class="p">()));</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">current</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">get</span><span class="p">(</span><span class="n">id</span><span class="p">);</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">won</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">current</span><span class="p">.</span><span class="na">state</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">next</span><span class="p">)</span>
+<span class="w">                </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">current</span><span class="p">.</span><span class="na">state</span><span class="p">().</span><span class="na">equals</span><span class="p">(</span><span class="n">fill</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="s">"FILLED"</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="s">"CANCELLED"</span><span class="p">))</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">ResponseStatusException</span><span class="p">(</span><span class="n">HttpStatus</span><span class="p">.</span><span class="na">CONFLICT</span><span class="p">,</span><span class="w"> </span><span class="s">"Decision conflicts with order state"</span><span class="p">);</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">current</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@Transactional</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">reply</span><span class="p">(</span><span class="n">Wire</span><span class="w"> </span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">delivery</span><span class="p">.</span><span class="na">first</span><span class="p">(</span><span class="n">e</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="n">from</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">kind</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">RESERVED</span><span class="p">,</span><span class="w"> </span><span class="n">DECLINED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"PENDING"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">CAPTURED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"CAPTURING"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">RELEASED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"RELEASING"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">default</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Unexpected reply"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="w">        </span><span class="n">String</span><span class="w"> </span><span class="kd">to</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">e</span><span class="p">.</span><span class="na">kind</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">RESERVED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"READY"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">DECLINED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"REJECTED"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">CAPTURED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"FILLED"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="n">RELEASED</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="s">"CANCELLED"</span><span class="p">;</span>
+<span class="w">            </span><span class="k">default</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalArgumentException</span><span class="p">(</span><span class="s">"Unexpected reply"</span><span class="p">);</span>
+<span class="w">        </span><span class="p">};</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">            update orders set state=? where id=? and state=? and quantity::bigint*price_pence=?</span>
+<span class="s">            """</span><span class="p">,</span><span class="w"> </span><span class="kd">to</span><span class="p">,</span><span class="n">e</span><span class="p">.</span><span class="na">orderId</span><span class="p">(),</span><span class="n">from</span><span class="p">,</span><span class="n">e</span><span class="p">.</span><span class="na">amount</span><span class="p">())</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">            </span><span class="k">throw</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">IllegalStateException</span><span class="p">(</span><span class="s">"Reply disagrees with order"</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+<figure class="code"><figcaption>orders/src/main/java/desk/orders/OrderApi.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.orders</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.UUID</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lombok.RequiredArgsConstructor</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.web.bind.annotation.*</span><span class="p">;</span>
+
+<span class="nd">@RestController</span>
+<span class="nd">@RequestMapping</span><span class="p">(</span><span class="s">"/orders"</span><span class="p">)</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">OrderApi</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">OrderBook</span><span class="w"> </span><span class="n">orders</span><span class="p">;</span>
+<span class="w">    </span><span class="nd">@PutMapping</span><span class="p">(</span><span class="s">"/{id}"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">OrderBook</span><span class="p">.</span><span class="na">Ticket</span><span class="w"> </span><span class="nf">submit</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="nd">@RequestBody</span><span class="w"> </span><span class="n">OrderBook</span><span class="p">.</span><span class="na">Terms</span><span class="w"> </span><span class="n">terms</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="na">submit</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="n">terms</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@GetMapping</span><span class="p">(</span><span class="s">"/{id}"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">OrderBook</span><span class="p">.</span><span class="na">Ticket</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="na">get</span><span class="p">(</span><span class="n">id</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">"/{id}/fill"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">OrderBook</span><span class="p">.</span><span class="na">Ticket</span><span class="w"> </span><span class="nf">fill</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="na">decide</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="kc">true</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="nd">@PostMapping</span><span class="p">(</span><span class="s">"/{id}/cancel"</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="n">OrderBook</span><span class="p">.</span><span class="na">Ticket</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="nd">@PathVariable</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">orders</span><span class="p">.</span><span class="na">decide</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="kc">false</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure><p>Trace one invocation. Spring MVC validates that the path parses as a UUID and binds the JSON to Terms. The controller calls a separate Spring-managed service bean, crossing the transaction proxy. submit validates the numeric range and attempts the insert. Unique index arbitration chooses one writer for a repeated ID. For the winner, enqueue stores the command. For the loser, get fetches the already committed terms and compares them. An unchecked exception makes the transaction roll back. The controller only receives the ticket after the proxy completes the commit.</p>
+<p>Consider a second concurrent request. If the first writer has not committed, the conflicting insert waits. At PostgreSQL's default Read Committed isolation each following statement gets a fresh snapshot. When the first writer commits, the second insert can report zero rows and its following select can see the existing terms. If the first writer rolls back, the waiting insert can win. At stricter isolation levels you must also handle retryable transaction failures at the outer boundary.</p>
+<p>Lombok's RequiredArgsConstructor generates the constructor for the final collaborators, preserving constructor injection and making direct unit construction simple. Records fit immutable input and output values. Avoid generating equality from mutable order state or introducing setters that allow any caller to mark an order FILLED. The transition decisions belong to the service with the transaction.</p>
+</section><section id="prove-the-http-boundary"><h2>5. Prove the HTTP boundary</h2><p>Use a fresh ID or a fresh lab. Stop the Risk Java process for this exercise. Restart Orders to pick up the migrations and new code. If using the finished archive, the relay may already publish the command; Risk will still be paused.</p>
+<figure class="code"><figcaption>Terminal · project root</figcaption><pre><code><span class="nv">A</span><span class="o">=</span><span class="m">00000000</span>-0000-4000-8000-000000000001
+<span class="nv">URL</span><span class="o">=</span>http://localhost:8080/orders/<span class="nv">$A</span>
+curl<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"</span><span class="nv">$URL</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"quantity":100,"pricePence":250}'</span>
+curl<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"</span><span class="nv">$URL</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"quantity":100,"pricePence":250}'</span>
+curl<span class="w"> </span>-i<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"</span><span class="nv">$URL</span><span class="s2">"</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"quantity":101,"pricePence":250}'</span>
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>orders-db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>orders<span class="w"> </span>-d<span class="w"> </span>orders<span class="w"> </span>-c<span class="w"> </span><span class="s2">"select id,state from orders;"</span>
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>orders-db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>orders<span class="w"> </span>-d<span class="w"> </span>orders<span class="w"> </span>-c<span class="w"> </span><span class="s2">"select order_id,body,sent_at from outbox;"</span></code></pre></figure><p>The expected evidence for A is one PENDING row, one RESERVE body for 25000, and a 409 on the third call. With only the chapter-two files, sent_at is null. With the completed relay running it may be populated. Either observation describes the same acceptance guarantee. A null reply during an HTTP timeout is ambiguous to the caller; retry the same ID and inspect the returned terms before taking any further action.</p>
+</section><section id="inspect-the-rollback-boundary"><h2>6. Inspect the rollback boundary</h2><p>Run this probe in a single interactive psql session on orders-db. It uses a fresh temporary ID and deliberately violates the NOT NULL constraint on topic in the second insert. If the same operations were committed independently, a broken ticket could remain. Here the transaction is aborted and the original insert is rolled back with it.</p>
+<figure class="code"><figcaption>SQL · Risk database</figcaption><pre><code><span class="k">begin</span><span class="p">;</span>
+<span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">orders</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="n">quantity</span><span class="p">,</span><span class="n">price_pence</span><span class="p">,</span><span class="k">state</span><span class="p">)</span>
+<span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="s1">'00000000-0000-4000-8000-000000000099'</span><span class="p">,</span><span class="mi">100</span><span class="p">,</span><span class="mi">250</span><span class="p">,</span><span class="s1">'PENDING'</span><span class="p">);</span>
+<span class="k">insert</span><span class="w"> </span><span class="k">into</span><span class="w"> </span><span class="n">outbox</span><span class="p">(</span><span class="n">event_id</span><span class="p">,</span><span class="n">order_id</span><span class="p">,</span><span class="n">topic</span><span class="p">,</span><span class="n">body</span><span class="p">)</span>
+<span class="k">values</span><span class="w"> </span><span class="p">(</span><span class="n">gen_random_uuid</span><span class="p">(),</span><span class="s1">'00000000-0000-4000-8000-000000000099'</span><span class="p">,</span><span class="k">null</span><span class="p">,</span><span class="s1">'{}'</span><span class="p">);</span>
+<span class="k">rollback</span><span class="p">;</span>
+<span class="k">select</span><span class="w"> </span><span class="k">count</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">from</span><span class="w"> </span><span class="n">orders</span>
+<span class="k">where</span><span class="w"> </span><span class="n">id</span><span class="o">=</span><span class="s1">'00000000-0000-4000-8000-000000000099'</span><span class="p">;</span></code></pre></figure><p>Expect a constraint error followed by a count of zero. The scope of the guarantee is precise: the local database can ensure both statements commit together when the application executes them. A programmer who omits enqueue entirely can still commit an order without a command. Cover that business invariant in acceptance tests and reconciliation. An outbox is a persistence pattern, not a foreign-key proof that all business paths emitted the correct event.</p>
+</section><section id="technical-references"><h2>Technical references</h2><p><a href="https://www.postgresql.org/docs/16/transaction-iso.html">PostgreSQL Read Committed and concurrent updates</a> · <a href="https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html">Spring transaction annotation semantics</a> · <a href="https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database">Flyway PostgreSQL support</a></p>
+</section><nav class="turn" aria-label="Reading order"><a href="01%20Build%20the%20trading%20desk.html">← Build the trading desk</a><a href="03%20Deliver%20a%20command%20through%20Kafka.html">Deliver a command through Kafka →</a></nav></main></div></body></html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Deliver a command through Kafka</title><style>
+:root{
+  --bg:#faf6f0; --surface:#ffffff; --surface-2:#f2ebe1; --surface-3:#e6dccf;
+  --ink:#211813; --text:#382a22; --muted:#705f54; --line:#e3d7c8;
+  --t900:#1b3b3a; --t800:#225452; --t700:#2b6b68; --t600:#3d8580; --t500:#5ea099;
+  --t400:#87bbb2; --t300:#a3c1ad; --t200:#cbe0d5; --t100:#e3f0ea; --t50:#f2f8f5;
+  --coral:#b85633; --coral-bg:#fdf2ec; --coral-line:#efc8b4;
+  --code-bg:#1c1512; --code-text:#f3eae0; --code-line:#332721;
+  --link:#2b6b68;
+  --shadow:0 1px 2px rgba(33,24,19,.06), 0 6px 20px rgba(33,24,19,.07);
+  --radius:14px;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif:ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono:ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14100e; --surface:#1d1714; --surface-2:#261e1a; --surface-3:#322722;
+    --ink:#f7efe6; --text:#e3d6c8; --muted:#a69587; --line:#3a2e27;
+    --coral:#ee8c68; --coral-bg:#2b1812; --coral-line:#5b3022;
+    --code-bg:#0f0b09; --code-line:#2a201b;
+    --link:#9ccac0;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 22px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:16px}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.65; -webkit-font-smoothing:antialiased}
+@media (max-width:480px){body{font-size:17px}}
+a{color:var(--link); text-decoration-thickness:1px; text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--t500); outline-offset:3px}
+::selection{background:var(--t200); color:var(--t900)}
+header{position:relative; overflow:hidden; color:#fbf6f0; background-color:#1c1410; background-image:linear-gradient(104deg, rgba(22,15,11,.90) 0%, rgba(28,19,14,.74) 46%, rgba(29,63,61,.44) 100%), url('../../../assets/impasto-pour.webp'); background-size:cover; background-position:center right; border-bottom:3px solid rgba(163,193,173,.42)}
+header .net{position:absolute; inset:0; display:none; pointer-events:none; width:100%; height:100%}
+.head{position:relative; max-width:760px; margin:auto; padding:22px 22px 42px}
+.mast{display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.16); padding-bottom:12px; color:var(--t200); letter-spacing:.12em; font:700 12px/1.5 var(--mono); text-transform:uppercase}
+.hero{display:grid; grid-template-columns:1.15fr 1fr; gap:28px; align-items:center; padding-top:30px}
+h1,h2,h3{color:var(--ink); line-height:1.2}
+h1{font-family:var(--serif); font-weight:700; font-size:clamp(36px,6.5vw,54px); line-height:1.05; letter-spacing:-.01em; margin:0; color:#fff}
+h1 em{color:var(--t300); font-style:italic}
+.hero p{color:#ece0d4; font-size:18.5px; line-height:1.55; margin:16px 0 0}
+.plate{background:rgba(20,14,11,.66); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:16px 18px; backdrop-filter:blur(6px)}
+.plate small,.tag,figcaption,.menu b,.erd span,.sim small,.download{font-family:var(--mono)}
+.plate small{color:var(--t200); font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:700}
+.trace{display:grid; grid-template-columns:64px 1fr; gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.14); font:13px/1.45 var(--mono); color:#fbf6f0}
+.trace:first-of-type{margin-top:10px}
+.trace b{color:var(--t300)}
+.shell{max-width:740px; margin:auto; padding:28px 22px 80px}
+.menu{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin:0 0 28px; box-shadow:var(--shadow)}
+.menu-title{font-family:var(--serif); font-size:22px; font-weight:700; color:var(--ink); margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.menu-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px 20px}
+.menu b{display:block; font-family:var(--sans); font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--t700); margin:0 0 6px}
+@media (prefers-color-scheme: dark){ .menu b{color:var(--t300)} }
+.menu a{display:block; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.35; border-radius:8px; padding:5px 8px}
+.menu a:hover{color:var(--ink); background:var(--surface-2)}
+.tag{display:inline-block; font-family:var(--sans); font-size:12.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--t700); background:var(--t100); border-radius:8px; padding:3px 9px; margin-bottom:8px}
+@media (prefers-color-scheme: dark){ .tag{background:var(--surface-3); color:var(--t300)} }
+main{min-width:0}
+section{border-top:1px solid var(--line); padding:32px 0 36px; scroll-margin-top:16px}
+section:first-child{border-top:0; padding-top:8px}
+h2{font-family:var(--serif); font-size:31px; line-height:1.2; font-weight:700; letter-spacing:-.005em; margin:4px 0 10px}
+h3{font-size:21px; line-height:1.25; margin:28px 0 8px}
+p{margin:0 0 16px}
+strong{color:var(--ink)}
+.deck{font-size:19.5px; color:var(--ink); margin-bottom:18px}
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:20px 0; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow)}
+table{border-collapse:collapse; width:100%; font-size:15.5px; line-height:1.45; text-align:left}
+td,th{padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--surface-2); color:var(--ink); font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:650; color:var(--ink); min-width:105px}
+aside,.sim{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--t500); border-radius:12px; padding:16px 18px 14px; margin:22px 0; box-shadow:var(--shadow)}
+aside p{margin:6px 0 0}
+details{border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; margin:14px 0; box-shadow:var(--shadow)}
+summary{cursor:pointer; color:var(--ink); font-weight:700; overflow-wrap:anywhere}
+details[open]>summary{margin-bottom:10px}
+.code{margin:20px 0; background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.code figcaption{background:#271e19; color:#a3c1ad; border-bottom:1px solid var(--code-line); padding:7px 14px; font-size:12.5px; letter-spacing:.04em}
+@media (prefers-color-scheme: dark){ .code figcaption{background:#16100e} }
+.code pre{margin:0; padding:14px 16px 16px; overflow:auto; font:13.4px/1.6 var(--mono)}
+.code pre code{font:inherit; background:none; border:0; padding:0; color:inherit}
+p code,td code,li code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; overflow-wrap:anywhere}
+.erd{display:flex; align-items:center; justify-content:space-around; gap:12px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin:20px 0}
+.erd div{flex:1; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.erd b,.erd span{display:block; padding:4px 12px}
+.erd b{background:var(--t700); color:#fff; padding:8px 12px}
+.erd span{font-size:13px; color:var(--text)}
+.erd strong{color:var(--t600); white-space:nowrap}
+@media (prefers-color-scheme: dark){ .erd strong{color:var(--t300)} }
+.download{display:inline-block; padding:10px 16px; background:var(--t700); color:#fff; text-decoration:none; border-radius:10px; font-family:var(--sans); font-weight:650; font-size:15px}
+.download:hover{background:var(--t800)}
+.sim label{display:block; font-weight:700; color:var(--ink)}
+.sim output{color:var(--t700); font-family:var(--mono); font-weight:700}
+@media (prefers-color-scheme: dark){ .sim output{color:var(--t300)} }
+.sim input{width:100%; accent-color:var(--t600); height:36px}
+.meters{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0; font-size:14px}
+.meters b{display:block; font-family:var(--serif); font-size:36px; color:var(--ink); line-height:1.1}
+.meters i{display:block; height:8px; border-radius:999px; background:linear-gradient(90deg,var(--t500),var(--t700)); min-width:4px; margin:6px 0}
+.sim small{color:var(--muted)}
+.ref,.source{font-size:15px}
+.code .k,.code .kd,.code .kn,.code .kt,.code .kr{color:#8cc7bc; font-weight:600}
+.code .s,.code .s1,.code .s2,.code .sa{color:#f2c97d}
+.code .c,.code .c1,.code .cm{color:#9e8b7d; font-style:italic}
+.code .mi,.code .m{color:#f0b37e}
+.code .nd,.code .nf{color:#f29e7e}
+.code .nt{color:#8cc7bc}
+.code .na{color:#d6eee8}
+footer{max-width:740px; margin:0 auto; padding:24px 22px 60px; border-top:1px solid var(--line); text-align:right; font-size:14.5px; color:var(--muted)}
+footer a{color:var(--link)}
+@media(max-width:700px){.hero{grid-template-columns:1fr; padding-top:24px; gap:20px}.erd{flex-direction:column}.erd div{width:100%}th,td{padding:8px 10px}.scroll table{min-width:480px}.meters{gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+@media print{body{font-size:10pt;background:white;color:black}.menu,footer,.download,input,header .net{display:none}.shell,.hero{display:block;max-width:100%}.plate{display:none}.code pre{white-space:pre-wrap}.code,aside,tr,.erd{break-inside:avoid}header{background:white;color:#111}.hero p,h1,h1 em{color:#111}h2,h3{break-after:avoid}.scroll{overflow:visible}section{padding:12px 0}}
+
+.hero h1, header#title-block-header h1.title, header h1 { text-shadow: 0 2px 16px rgba(15,10,8,.55); }
+
+/* Full-width responsive layout */
+.wrap, .layout, .shell, .head, .hero-in, .hero-inner, main, footer, .footer .shell, .foot .wrap, footer .wrap {
+  max-width: 100% !important;
+  width: 100%;
+}
+main, .wrap, .shell, .layout, .head, .mast, footer, header.hero, .hero {
+  padding-inline: clamp(20px, 3vw, 48px);
+}
+.wrap main, .layout main, .shell main,
+.hero .wrap, .hero .shell, .mast .wrap, .mast .shell,
+.head .mast, .head .hero,
+footer .wrap, .footer .shell, .foot .wrap,
+.hero .hero-in, .hero .hero-inner {
+  padding-inline: 0;
+}
+header#title-block-header { padding-inline: clamp(20px, 3vw, 48px) !important; }
+.level { margin-inline: 0; border-radius: 18px; }
+.hero p.lede, .hero .lede, .lede, .subtitle, .level p { max-width: 75ch; }
+.map { max-width: 960px; }
+figure svg { max-height: 520px; width: auto; max-width: 100%; margin-inline: auto; }
+
+/* Complete Pygments token palette for Coffee + Cambridge Blue/Teal */
+.code .kc{color:#8cc7bc; font-weight:600}
+.code .nb{color:#a3c1ad}
+.code .nc,.code .nn{color:#fbf6f0; font-weight:600}
+.code .nv{color:#d6eee8}
+.code .l,.code .l-Scalar,.code .l-Scalar-Plain{color:#f2c97d}
+.code .o,.code .ow,.code .p,.code .p-Indicator{color:#cbe0d5}
+.code .n,.code .w{color:inherit}
+
+section > p, section > ul, section > ol {max-width:76ch}
+.hero > *, .trace > *, .menu-grid > * {min-width:0}
+.trace span, a, :not(pre) > code {overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+.shell{display:block}.shell main{min-width:0}.shell>nav,main>section,.turn{max-width:1120px;margin-inline:auto}
+main>section{padding-block:clamp(22px,3vw,42px);border-bottom:1px solid var(--line)}
+main>section>p{max-width:82ch}main>section>p:first-of-type{font-size:1.04em}
+figure,pre{min-width:0;margin-inline:0}.code pre{white-space:pre;overflow:auto;max-width:100%;font-size:clamp(12px,1.3vw,15px);line-height:1.6;tab-size:4}
+figure.code{max-width:100%;overflow:hidden}.code figcaption{overflow-wrap:anywhere;letter-spacing:.025em}
+nav.course{padding:1.2rem 0;display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:baseline}.course a,.turn a{font-weight:650}
+ol.read{list-style:none;counter-reset:part;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.65rem;padding:0;max-width:none}
+ol.read li{counter-increment:part;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--t600);border-radius:10px;padding:.85rem 1rem;margin:0}
+ol.read li:before{content:"LESSON 0" counter(part);display:block;font:700 .72rem var(--mono);color:var(--muted);margin-bottom:.4rem}
+ol.read a{font-weight:700}.turn{padding:25px 0 45px;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+figure.instrument{background:var(--surface-2);border:1px solid var(--line);padding:clamp(14px,2.5vw,30px);border-radius:14px}
+.instrument figcaption{font:700 1.25rem var(--serif);color:var(--ink);margin-bottom:1rem}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.lanes div,.branch{background:var(--surface);border-left:4px solid var(--t600);padding:14px;border-radius:5px}
+.lanes b,.branch b{display:block;color:var(--ink)}.lanes small,.branch small{display:block;color:var(--muted)}
+.scale{height:15px;display:flex;margin:4px 0 14px;border-radius:6px;overflow:hidden}.scale i{background:var(--t600)}.scale em{background:#d08a51}.scale strong{background:#725d83}
+.track{margin:10px 0}.branch{margin:8px 0}.branch.alt{border-color:var(--coral)}.instrument button{font:650 1rem var(--sans);border:1px solid var(--t600);background:var(--surface);color:var(--link);padding:8px 14px;border-radius:8px;margin:4px;cursor:pointer}.instrument button:disabled{opacity:.45;cursor:default}
+.instrument output{display:block;padding:12px;background:var(--surface);border-radius:8px;margin-top:8px;font:600 .95rem/1.55 var(--mono)}
+.scroll{width:100%;overflow:auto}table{width:100%}th,td{vertical-align:top}summary{cursor:pointer}
+@media(max-width:700px){.head,.hero,.shell,main{padding-inline:14px}.shell main{padding-inline:0}.course{font-size:.9rem}.plate{padding:14px}}
+</style></head><body id="top">
+<header><div class="head"><div class="mast"><span>Java engineering / Sterling OMS / 03 of 06</span></div>
+<div class="hero"><div><h1>Deliver a command through Kafka</h1><p>Turn a saved intention into a Kafka record. Locate the crash window where two successful appends can represent one logical command.</p></div>
+<div class="plate"><small>DESK TICKET / ALPHA</small><div class="trace"><b>Outbox</b><span>One durable event ID</span></div><div class="trace"><b>Append</b><span>Broker assigns an offset</span></div><div class="trace"><b>Crash</b><span>Next append can repeat the ID</span></div></div>
+</div></div></header>
+<div class="shell"><nav aria-label="Lesson navigation" class="course"><a href="01%20Build%20the%20trading%20desk.html#reading-order">Workshop contents</a><a href="sterling-oms.zip" download>Download project</a><span>10–14 min guided reading</span></nav><main><details><summary>In this lesson</summary><ul><li><a href="#follow-the-saved-envelope-into-kafka">1. Follow the saved envelope into Kafka</a></li><li><a href="#read-records-without-stealing-work">2. Read records without stealing work</a></li><li><a href="#interrupt-the-publisher-at-each-boundary">3. Interrupt the publisher at each boundary</a></li><li><a href="#decide-how-far-this-relay-can-scale">4. Decide how far this relay can scale</a></li><li><a href="#technical-references">Technical references</a></li></ul></details><section id="follow-the-saved-envelope-into-kafka"><h2>1. Follow the saved envelope into Kafka</h2><p>Start with one order and its RESERVE outbox row from lesson two. Keep Risk stopped. This isolates publishing from business processing. The target observation is a Kafka record keyed by A whose event ID and body match PostgreSQL. There should still be no reservation. One system has accepted a message, and another has yet to act on it.</p>
+<figure class="instrument"><figcaption>The same event can occupy two offsets in one partition</figcaption><div class="lanes"><div><small>Offset 17</small><b>RESERVE · E1</b>Broker appends the first send.</div><div><small>Relay restarts</small><b>No SQL mark</b>The saved body still contains E1.</div><div><small>Offset 18</small><b>RESERVE · E1</b>The second append has new physical coordinates.</div></div></figure><figure class="code"><figcaption>messaging/src/main/java/desk/messaging/Relay.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.messaging</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.UUID</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">java.util.concurrent.TimeUnit</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">lombok.RequiredArgsConstructor</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.jdbc.core.JdbcTemplate</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.kafka.core.KafkaTemplate</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.scheduling.annotation.Scheduled</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.stereotype.Component</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.transaction.annotation.Transactional</span><span class="p">;</span>
+
+<span class="nd">@Component</span>
+<span class="nd">@RequiredArgsConstructor</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Relay</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">JdbcTemplate</span><span class="w"> </span><span class="n">db</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">private</span><span class="w"> </span><span class="kd">final</span><span class="w"> </span><span class="n">KafkaTemplate</span><span class="o">&lt;</span><span class="n">String</span><span class="p">,</span><span class="n">String</span><span class="o">&gt;</span><span class="w"> </span><span class="n">kafka</span><span class="p">;</span>
+<span class="w">    </span><span class="kd">record</span> <span class="nc">Pending</span><span class="p">(</span><span class="kt">long</span><span class="w"> </span><span class="n">seq</span><span class="p">,</span><span class="w"> </span><span class="n">UUID</span><span class="w"> </span><span class="n">order</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">topic</span><span class="p">,</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">body</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="nd">@Scheduled</span><span class="p">(</span><span class="n">fixedDelayString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"${oms.relay.delay:150}"</span><span class="p">)</span>
+<span class="w">    </span><span class="nd">@Transactional</span><span class="p">(</span><span class="n">rollbackFor</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Exception</span><span class="p">.</span><span class="na">class</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">publishOne</span><span class="p">()</span><span class="w"> </span><span class="kd">throws</span><span class="w"> </span><span class="n">Exception</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="p">.</span><span class="na">query</span><span class="p">(</span><span class="s">"""</span>
+<span class="s">            select seq,order_id,topic,body from outbox where sent_at is null</span>
+<span class="s">            order by seq limit 1 for update</span>
+<span class="s">            """</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">r</span><span class="p">,</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">-&gt;</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Pending</span><span class="p">(</span><span class="n">r</span><span class="p">.</span><span class="na">getLong</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="n">r</span><span class="p">.</span><span class="na">getObject</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="n">UUID</span><span class="p">.</span><span class="na">class</span><span class="p">),</span>
+<span class="w">                                       </span><span class="n">r</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span><span class="n">r</span><span class="p">.</span><span class="na">getString</span><span class="p">(</span><span class="mi">4</span><span class="p">)));</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rows</span><span class="p">.</span><span class="na">isEmpty</span><span class="p">())</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="kd">var</span><span class="w"> </span><span class="n">row</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">rows</span><span class="p">.</span><span class="na">getFirst</span><span class="p">();</span>
+<span class="w">        </span><span class="n">kafka</span><span class="p">.</span><span class="na">send</span><span class="p">(</span><span class="n">row</span><span class="p">.</span><span class="na">topic</span><span class="p">(),</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="na">order</span><span class="p">().</span><span class="na">toString</span><span class="p">(),</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="na">body</span><span class="p">()).</span><span class="na">get</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="n">TimeUnit</span><span class="p">.</span><span class="na">SECONDS</span><span class="p">);</span>
+<span class="w">        </span><span class="n">db</span><span class="p">.</span><span class="na">update</span><span class="p">(</span><span class="s">"update outbox set sent_at=clock_timestamp() where seq=?"</span><span class="p">,</span><span class="w"> </span><span class="n">row</span><span class="p">.</span><span class="na">seq</span><span class="p">());</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure><p>Restart Orders. Spring schedules the method after the previous invocation finishes plus the configured delay. The database transaction starts before the select. The partial index allows a scan of just unsent rows. LIMIT 1 sets a small, inspectable unit of work. FOR UPDATE prevents another relay from claiming the same visible row during this transaction. The send future completes with broker metadata or an exception. Only on success does the method mark sent_at. Spring commits on return. rollbackFor covers checked exceptions such as ExecutionException and TimeoutException.</p>
+<p>KafkaTemplate.send returns a future. Removing get() would turn this into “mark sent when queued in the producer”. An asynchronous failure after the SQL commit would then strand the message. Waiting trades throughput for a useful guarantee. A timeout remains ambiguous because the broker may append a record whose acknowledgement never reaches this producer. A fresh application send must retain the same event ID. Leaving the durable row available is intentional.</p>
+</section><section id="read-records-without-stealing-work"><h2>2. Read records without stealing work</h2>
+<figure class="code"><figcaption>Terminal · project root</figcaption><pre><code>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>kafka<span class="w"> </span>/opt/kafka/bin/kafka-topics.sh<span class="w"> </span>--bootstrap-server<span class="w"> </span>localhost:9092<span class="w"> </span>--describe<span class="w"> </span>--topic<span class="w"> </span>risk.commands.v1
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>kafka<span class="w"> </span>/opt/kafka/bin/kafka-console-consumer.sh<span class="w"> </span>--bootstrap-server<span class="w"> </span>localhost:9092<span class="w"> </span>--topic<span class="w"> </span>risk.commands.v1<span class="w"> </span>--from-beginning<span class="w"> </span>--max-messages<span class="w"> </span><span class="m">1</span><span class="w"> </span>--property<span class="w"> </span>print.key<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--property<span class="w"> </span>print.partition<span class="o">=</span><span class="nb">true</span><span class="w"> </span>--property<span class="w"> </span>print.offset<span class="o">=</span><span class="nb">true</span>
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>orders-db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>orders<span class="w"> </span>-d<span class="w"> </span>orders<span class="w"> </span>-c<span class="w"> </span><span class="s2">"select seq,event_id,topic,sent_at from outbox order by seq;"</span></code></pre></figure><p>Use these commands on the fresh single-order exercise. Later, the first record on the topic may be an earlier order. Match by orderId and eventId, not by the first record visible. Omitting the application group gives the console an independent view. Using risk-v1 for inspection would join the real worker group and could route application work to the console.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field on the wire</th>
+<th>Worked value</th>
+<th>What it identifies</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Key</td>
+<td>A's UUID as a string</td>
+<td>Partition selection for this order</td>
+</tr>
+<tr class="even">
+<td>Value.orderId</td>
+<td>Same UUID</td>
+<td>Durable order in either database</td>
+</tr>
+<tr class="odd">
+<td>Value.eventId</td>
+<td>UUID saved in outbox</td>
+<td>One logical reserve request</td>
+</tr>
+<tr class="even">
+<td>Value.amount</td>
+<td>25000</td>
+<td>Pence reserved for this buy</td>
+</tr>
+<tr class="odd">
+<td>Partition and offset</td>
+<td>Assigned by broker</td>
+<td>Physical position in one log</td>
+</tr>
+</tbody>
+</table></div>
+<p>A partition orders records by append position. Across partitions there is no single execution order. Across the commands and replies topics there is no joint offset. A repeated publish may have a different offset yet the same logical event ID. Adding partitions later can change key-to-partition mapping for future sends. If order matters across such a migration, drain or version the topic and plan how old and new consumers hand over.</p>
+</section><section id="interrupt-the-publisher-at-each-boundary"><h2>3. Interrupt the publisher at each boundary</h2><div class="scroll"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Interrupt here</th>
+<th>Orders database</th>
+<th>Kafka</th>
+<th>Safe restart behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Before submit commits</td>
+<td>Neither order nor outbox committed</td>
+<td>Empty</td>
+<td>Client retries same ID</td>
+</tr>
+<tr class="even">
+<td>After submit commit, before send</td>
+<td>PENDING and unsent row</td>
+<td>Empty</td>
+<td>Relay finds row</td>
+</tr>
+<tr class="odd">
+<td>Broker appended, SQL mark absent</td>
+<td>PENDING and unsent row</td>
+<td>One record</td>
+<td>Relay can append a second copy</td>
+</tr>
+<tr class="even">
+<td>SQL mark committed, Risk paused</td>
+<td>PENDING and sent row</td>
+<td>Record retained</td>
+<td>Risk resumes from group position</td>
+</tr>
+</tbody>
+</table></div>
+<p>Acks=all and producer idempotence help the Kafka client retry within its producer protocol. Neither can tell a newly started relay that a transaction in another database failed after the first append. Observe the two offsets and one event ID in the final replay drill. If your implementation generates an ID inside publishOne, the same drill produces two logical requests and the receiver's inbox cannot identify the retry.</p>
+<p>Try a recoverable outage. Stop the Kafka container <strong>after</strong> Orders has finished starting. Submit a new order while the broker is down. The API endpoint still needs only its database for acceptance. Expect a PENDING order, an unsent row, and relay send failures. Start Kafka again and inspect sent_at and the topic. Fail-fast admin startup is a different case: starting a new service from cold while the broker is absent can fail before an HTTP endpoint becomes available.</p>
+<figure class="code"><figcaption>Terminal · project root</figcaption><pre><code>docker<span class="w"> </span>compose<span class="w"> </span>stop<span class="w"> </span>kafka
+<span class="nv">B</span><span class="o">=</span><span class="m">00000000</span>-0000-4000-8000-000000000002
+curl<span class="w"> </span>-s<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span>http://localhost:8080/orders/<span class="nv">$B</span><span class="w"> </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"quantity":1,"pricePence":1}'</span>
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>orders-db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>orders<span class="w"> </span>-d<span class="w"> </span>orders<span class="w"> </span>-c<span class="w"> </span><span class="s2">"select order_id,created_at from outbox where sent_at is null;"</span>
+docker<span class="w"> </span>compose<span class="w"> </span>start<span class="w"> </span>kafka</code></pre></figure><p>Allow time for Kafka leader election and client reconnect. Keep B separate from the financial walkthrough: it can reserve 1p once Risk starts. Use the filtering queries in lesson five or cancel B after it reaches READY to restore its penny. Do not infer a lost instruction from a temporarily high consumer lag or an empty poll.</p>
+</section><section id="decide-how-far-this-relay-can-scale"><h2>4. Decide how far this relay can scale</h2><p>At a 150 ms fixed delay, one relay can idle through at most about 6.7 scheduling cycles per second even if each send were instantaneous. With 20 ms per select, append, acknowledgement and update combined, the illustrative ceiling is about 5.9 records/second. These are arithmetic bounds, not throughput measurements. Both local transitions and replies produce traffic. Measure age of the oldest unsent row as well as count. A backlog of fifty records can mean seconds of delay under stable service or permanent starvation of one blocked record.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Change</th>
+<th>Gain</th>
+<th>New obligation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Batch rows per transaction</td>
+<td>Fewer commits and idle gaps</td>
+<td>A late failure redelivers more messages and holds locks longer</td>
+</tr>
+<tr class="even">
+<td>Multiple workers with SKIP LOCKED</td>
+<td>Independent rows can progress</td>
+<td>Concurrent workers may publish later rows for a key first</td>
+</tr>
+<tr class="odd">
+<td>Claim rows with expiring leases</td>
+<td>Avoid holding DB connections during network I/O</td>
+<td>Handle expired ownership, duplicate publication and fencing</td>
+</tr>
+<tr class="even">
+<td>Change-data capture of committed outbox rows</td>
+<td>Decouple polling from application throughput</td>
+<td>Operate replication slots, offsets, snapshots and recovery lag</td>
+</tr>
+</tbody>
+</table></div>
+<p>The lab is deliberately lock-and-send. It has no parallel claim strategy and makes no global-order guarantee from its sequence column. Its saga only emits a follow-up after a previous business reply has been processed. For an order that can have many independently written amendments, add aggregate versions and a rule at the writer for assigning them atomically. Consumers can then detect gaps, stale versions and conflicting transitions. Merely sorting the relay by seq cannot manufacture a business sequence that writers never agreed on.</p>
+</section><section id="technical-references"><h2>Technical references</h2><p><a href="https://kafka.apache.org/39/design/design/">Kafka delivery semantics and log design</a> · <a href="https://www.postgresql.org/docs/16/sql-select.html">PostgreSQL SELECT locking clauses</a> · <a href="https://docs.spring.io/spring-kafka/reference/3.3/kafka/sending-messages.html">Spring Kafka sending messages</a></p>
+</section><nav class="turn" aria-label="Reading order"><a href="02%20Accept%20an%20order%20atomically.html">← Accept an order atomically</a><a href="04%20Reserve%20cash%20exactly%20once%20per%20event.html">Reserve cash exactly once per event →</a></nav></main></div></body></html>

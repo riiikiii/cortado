@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Build the trading desk</title><style>
+:root{
+  --bg:#faf6f0; --surface:#ffffff; --surface-2:#f2ebe1; --surface-3:#e6dccf;
+  --ink:#211813; --text:#382a22; --muted:#705f54; --line:#e3d7c8;
+  --t900:#1b3b3a; --t800:#225452; --t700:#2b6b68; --t600:#3d8580; --t500:#5ea099;
+  --t400:#87bbb2; --t300:#a3c1ad; --t200:#cbe0d5; --t100:#e3f0ea; --t50:#f2f8f5;
+  --coral:#b85633; --coral-bg:#fdf2ec; --coral-line:#efc8b4;
+  --code-bg:#1c1512; --code-text:#f3eae0; --code-line:#332721;
+  --link:#2b6b68;
+  --shadow:0 1px 2px rgba(33,24,19,.06), 0 6px 20px rgba(33,24,19,.07);
+  --radius:14px;
+  --sans:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif:ui-serif, "New York", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --mono:ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14100e; --surface:#1d1714; --surface-2:#261e1a; --surface-3:#322722;
+    --ink:#f7efe6; --text:#e3d6c8; --muted:#a69587; --line:#3a2e27;
+    --coral:#ee8c68; --coral-bg:#2b1812; --coral-line:#5b3022;
+    --code-bg:#0f0b09; --code-line:#2a201b;
+    --link:#9ccac0;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 6px 22px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:16px}
+body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:18px; line-height:1.65; -webkit-font-smoothing:antialiased}
+@media (max-width:480px){body{font-size:17px}}
+a{color:var(--link); text-decoration-thickness:1px; text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--t500); outline-offset:3px}
+::selection{background:var(--t200); color:var(--t900)}
+header{position:relative; overflow:hidden; color:#fbf6f0; background-color:#1c1410; background-image:linear-gradient(104deg, rgba(22,15,11,.90) 0%, rgba(28,19,14,.74) 46%, rgba(29,63,61,.44) 100%), url('../../../assets/impasto-grinder.webp'); background-size:cover; background-position:center right; border-bottom:3px solid rgba(163,193,173,.42)}
+header .net{position:absolute; inset:0; display:none; pointer-events:none; width:100%; height:100%}
+.head{position:relative; max-width:760px; margin:auto; padding:22px 22px 42px}
+.mast{display:flex; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,.16); padding-bottom:12px; color:var(--t200); letter-spacing:.12em; font:700 12px/1.5 var(--mono); text-transform:uppercase}
+.hero{display:grid; grid-template-columns:1.15fr 1fr; gap:28px; align-items:center; padding-top:30px}
+h1,h2,h3{color:var(--ink); line-height:1.2}
+h1{font-family:var(--serif); font-weight:700; font-size:clamp(36px,6.5vw,54px); line-height:1.05; letter-spacing:-.01em; margin:0; color:#fff}
+h1 em{color:var(--t300); font-style:italic}
+.hero p{color:#ece0d4; font-size:18.5px; line-height:1.55; margin:16px 0 0}
+.plate{background:rgba(20,14,11,.66); border:1px solid rgba(255,255,255,.18); border-radius:14px; padding:16px 18px; backdrop-filter:blur(6px)}
+.plate small,.tag,figcaption,.menu b,.erd span,.sim small,.download{font-family:var(--mono)}
+.plate small{color:var(--t200); font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:700}
+.trace{display:grid; grid-template-columns:64px 1fr; gap:10px; padding:9px 0; border-top:1px solid rgba(255,255,255,.14); font:13px/1.45 var(--mono); color:#fbf6f0}
+.trace:first-of-type{margin-top:10px}
+.trace b{color:var(--t300)}
+.shell{max-width:740px; margin:auto; padding:28px 22px 80px}
+.menu{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin:0 0 28px; box-shadow:var(--shadow)}
+.menu-title{font-family:var(--serif); font-size:22px; font-weight:700; color:var(--ink); margin:0 0 12px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.menu-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px 20px}
+.menu b{display:block; font-family:var(--sans); font-size:11.5px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--t700); margin:0 0 6px}
+@media (prefers-color-scheme: dark){ .menu b{color:var(--t300)} }
+.menu a{display:block; text-decoration:none; color:var(--text); font-size:14.5px; line-height:1.35; border-radius:8px; padding:5px 8px}
+.menu a:hover{color:var(--ink); background:var(--surface-2)}
+.tag{display:inline-block; font-family:var(--sans); font-size:12.5px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--t700); background:var(--t100); border-radius:8px; padding:3px 9px; margin-bottom:8px}
+@media (prefers-color-scheme: dark){ .tag{background:var(--surface-3); color:var(--t300)} }
+main{min-width:0}
+section{border-top:1px solid var(--line); padding:32px 0 36px; scroll-margin-top:16px}
+section:first-child{border-top:0; padding-top:8px}
+h2{font-family:var(--serif); font-size:31px; line-height:1.2; font-weight:700; letter-spacing:-.005em; margin:4px 0 10px}
+h3{font-size:21px; line-height:1.25; margin:28px 0 8px}
+p{margin:0 0 16px}
+strong{color:var(--ink)}
+.deck{font-size:19.5px; color:var(--ink); margin-bottom:18px}
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:20px 0; border:1px solid var(--line); border-radius:12px; background:var(--surface); box-shadow:var(--shadow)}
+table{border-collapse:collapse; width:100%; font-size:15.5px; line-height:1.45; text-align:left}
+td,th{padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+th{background:var(--surface-2); color:var(--ink); font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:650; color:var(--ink); min-width:105px}
+aside,.sim{background:var(--surface); border:1px solid var(--line); border-left:5px solid var(--t500); border-radius:12px; padding:16px 18px 14px; margin:22px 0; box-shadow:var(--shadow)}
+aside p{margin:6px 0 0}
+details{border:1px solid var(--line); border-radius:12px; background:var(--surface); padding:12px 16px; margin:14px 0; box-shadow:var(--shadow)}
+summary{cursor:pointer; color:var(--ink); font-weight:700; overflow-wrap:anywhere}
+details[open]>summary{margin-bottom:10px}
+.code{margin:20px 0; background:var(--code-bg); color:var(--code-text); border:1px solid var(--code-line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow)}
+.code figcaption{background:#271e19; color:#a3c1ad; border-bottom:1px solid var(--code-line); padding:7px 14px; font-size:12.5px; letter-spacing:.04em}
+@media (prefers-color-scheme: dark){ .code figcaption{background:#16100e} }
+.code pre{margin:0; padding:14px 16px 16px; overflow:auto; font:13.4px/1.6 var(--mono)}
+.code pre code{font:inherit; background:none; border:0; padding:0; color:inherit}
+p code,td code,li code{font-family:var(--mono); font-size:.86em; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; overflow-wrap:anywhere}
+.erd{display:flex; align-items:center; justify-content:space-around; gap:12px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); margin:20px 0}
+.erd div{flex:1; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+.erd b,.erd span{display:block; padding:4px 12px}
+.erd b{background:var(--t700); color:#fff; padding:8px 12px}
+.erd span{font-size:13px; color:var(--text)}
+.erd strong{color:var(--t600); white-space:nowrap}
+@media (prefers-color-scheme: dark){ .erd strong{color:var(--t300)} }
+.download{display:inline-block; padding:10px 16px; background:var(--t700); color:#fff; text-decoration:none; border-radius:10px; font-family:var(--sans); font-weight:650; font-size:15px}
+.download:hover{background:var(--t800)}
+.sim label{display:block; font-weight:700; color:var(--ink)}
+.sim output{color:var(--t700); font-family:var(--mono); font-weight:700}
+@media (prefers-color-scheme: dark){ .sim output{color:var(--t300)} }
+.sim input{width:100%; accent-color:var(--t600); height:36px}
+.meters{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0; font-size:14px}
+.meters b{display:block; font-family:var(--serif); font-size:36px; color:var(--ink); line-height:1.1}
+.meters i{display:block; height:8px; border-radius:999px; background:linear-gradient(90deg,var(--t500),var(--t700)); min-width:4px; margin:6px 0}
+.sim small{color:var(--muted)}
+.ref,.source{font-size:15px}
+.code .k,.code .kd,.code .kn,.code .kt,.code .kr{color:#8cc7bc; font-weight:600}
+.code .s,.code .s1,.code .s2,.code .sa{color:#f2c97d}
+.code .c,.code .c1,.code .cm{color:#9e8b7d; font-style:italic}
+.code .mi,.code .m{color:#f0b37e}
+.code .nd,.code .nf{color:#f29e7e}
+.code .nt{color:#8cc7bc}
+.code .na{color:#d6eee8}
+footer{max-width:740px; margin:0 auto; padding:24px 22px 60px; border-top:1px solid var(--line); text-align:right; font-size:14.5px; color:var(--muted)}
+footer a{color:var(--link)}
+@media(max-width:700px){.hero{grid-template-columns:1fr; padding-top:24px; gap:20px}.erd{flex-direction:column}.erd div{width:100%}th,td{padding:8px 10px}.scroll table{min-width:480px}.meters{gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
+@media print{body{font-size:10pt;background:white;color:black}.menu,footer,.download,input,header .net{display:none}.shell,.hero{display:block;max-width:100%}.plate{display:none}.code pre{white-space:pre-wrap}.code,aside,tr,.erd{break-inside:avoid}header{background:white;color:#111}.hero p,h1,h1 em{color:#111}h2,h3{break-after:avoid}.scroll{overflow:visible}section{padding:12px 0}}
+
+.hero h1, header#title-block-header h1.title, header h1 { text-shadow: 0 2px 16px rgba(15,10,8,.55); }
+
+/* Full-width responsive layout */
+.wrap, .layout, .shell, .head, .hero-in, .hero-inner, main, footer, .footer .shell, .foot .wrap, footer .wrap {
+  max-width: 100% !important;
+  width: 100%;
+}
+main, .wrap, .shell, .layout, .head, .mast, footer, header.hero, .hero {
+  padding-inline: clamp(20px, 3vw, 48px);
+}
+.wrap main, .layout main, .shell main,
+.hero .wrap, .hero .shell, .mast .wrap, .mast .shell,
+.head .mast, .head .hero,
+footer .wrap, .footer .shell, .foot .wrap,
+.hero .hero-in, .hero .hero-inner {
+  padding-inline: 0;
+}
+header#title-block-header { padding-inline: clamp(20px, 3vw, 48px) !important; }
+.level { margin-inline: 0; border-radius: 18px; }
+.hero p.lede, .hero .lede, .lede, .subtitle, .level p { max-width: 75ch; }
+.map { max-width: 960px; }
+figure svg { max-height: 520px; width: auto; max-width: 100%; margin-inline: auto; }
+
+/* Complete Pygments token palette for Coffee + Cambridge Blue/Teal */
+.code .kc{color:#8cc7bc; font-weight:600}
+.code .nb{color:#a3c1ad}
+.code .nc,.code .nn{color:#fbf6f0; font-weight:600}
+.code .nv{color:#d6eee8}
+.code .l,.code .l-Scalar,.code .l-Scalar-Plain{color:#f2c97d}
+.code .o,.code .ow,.code .p,.code .p-Indicator{color:#cbe0d5}
+.code .n,.code .w{color:inherit}
+
+section > p, section > ul, section > ol {max-width:76ch}
+.hero > *, .trace > *, .menu-grid > * {min-width:0}
+.trace span, a, :not(pre) > code {overflow-wrap:anywhere}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+
+.shell{display:block}.shell main{min-width:0}.shell>nav,main>section,.turn{max-width:1120px;margin-inline:auto}
+main>section{padding-block:clamp(22px,3vw,42px);border-bottom:1px solid var(--line)}
+main>section>p{max-width:82ch}main>section>p:first-of-type{font-size:1.04em}
+figure,pre{min-width:0;margin-inline:0}.code pre{white-space:pre;overflow:auto;max-width:100%;font-size:clamp(12px,1.3vw,15px);line-height:1.6;tab-size:4}
+figure.code{max-width:100%;overflow:hidden}.code figcaption{overflow-wrap:anywhere;letter-spacing:.025em}
+nav.course{padding:1.2rem 0;display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:baseline}.course a,.turn a{font-weight:650}
+ol.read{list-style:none;counter-reset:part;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:.65rem;padding:0;max-width:none}
+ol.read li{counter-increment:part;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--t600);border-radius:10px;padding:.85rem 1rem;margin:0}
+ol.read li:before{content:"LESSON 0" counter(part);display:block;font:700 .72rem var(--mono);color:var(--muted);margin-bottom:.4rem}
+ol.read a{font-weight:700}.turn{padding:25px 0 45px;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+figure.instrument{background:var(--surface-2);border:1px solid var(--line);padding:clamp(14px,2.5vw,30px);border-radius:14px}
+.instrument figcaption{font:700 1.25rem var(--serif);color:var(--ink);margin-bottom:1rem}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.lanes div,.branch{background:var(--surface);border-left:4px solid var(--t600);padding:14px;border-radius:5px}
+.lanes b,.branch b{display:block;color:var(--ink)}.lanes small,.branch small{display:block;color:var(--muted)}
+.scale{height:15px;display:flex;margin:4px 0 14px;border-radius:6px;overflow:hidden}.scale i{background:var(--t600)}.scale em{background:#d08a51}.scale strong{background:#725d83}
+.track{margin:10px 0}.branch{margin:8px 0}.branch.alt{border-color:var(--coral)}.instrument button{font:650 1rem var(--sans);border:1px solid var(--t600);background:var(--surface);color:var(--link);padding:8px 14px;border-radius:8px;margin:4px;cursor:pointer}.instrument button:disabled{opacity:.45;cursor:default}
+.instrument output{display:block;padding:12px;background:var(--surface);border-radius:8px;margin-top:8px;font:600 .95rem/1.55 var(--mono)}
+.scroll{width:100%;overflow:auto}table{width:100%}th,td{vertical-align:top}summary{cursor:pointer}
+@media(max-width:700px){.head,.hero,.shell,main{padding-inline:14px}.shell main{padding-inline:0}.course{font-size:.9rem}.plate{padding:14px}}
+</style></head><body id="top">
+<header><div class="head"><div class="mast"><span>Java engineering / Sterling OMS / 01 of 06</span></div>
+<div class="hero"><div><h1>Build the trading desk</h1><p>Start with an empty Gradle workspace. Give Orders and Risk their own Java processes, database connections and health endpoints.</p></div>
+<div class="plate"><small>DESK TICKET / ALPHA</small><div class="trace"><b>Ticket</b><span>ALPHA buys 100 DEMO at £2.50</span></div><div class="trace"><b>Hold</b><span>£250 reserved from £1,000</span></div><div class="trace"><b>Desk</b><span>£750 remains available</span></div></div>
+</div></div></header>
+<div class="shell"><nav aria-label="Lesson navigation" class="course"><a href="01%20Build%20the%20trading%20desk.html#reading-order">Workshop contents</a><a href="sterling-oms.zip" download>Download project</a><span>12–16 min guided reading</span></nav><main><section id="reading-order"><h2>Workshop reading order</h2><ol class="read"><li><a href="01%20Build%20the%20trading%20desk.html">Build the trading desk</a></li><li><a href="02%20Accept%20an%20order%20atomically.html">Accept an order atomically</a></li><li><a href="03%20Deliver%20a%20command%20through%20Kafka.html">Deliver a command through Kafka</a></li><li><a href="04%20Reserve%20cash%20exactly%20once%20per%20event.html">Reserve cash exactly once per event</a></li><li><a href="05%20Orchestrate%20fills%20and%20cancellations.html">Orchestrate fills and cancellations</a></li><li><a href="06%20Cache%20the%20board%20and%20prove%20recovery.html">Cache the board and prove recovery</a></li></ol></section><details><summary>In this lesson</summary><ul><li><a href="#draw-the-two-ownership-boundaries">1. Draw the two ownership boundaries</a></li><li><a href="#create-the-workspace-and-pin-the-toolchain">2. Create the workspace and pin the toolchain</a></li><li><a href="#start-the-infrastructure">3. Start the infrastructure</a></li><li><a href="#give-each-service-an-entry-point">4. Give each service an entry point</a></li><li><a href="#technical-references">Technical references</a></li></ul></details><section id="draw-the-two-ownership-boundaries"><h2>1. Draw the two ownership boundaries</h2><p>A dealer submits a buy for 100 units of the fictional instrument DEMO at 250 pence each. The ALPHA book starts with £1,000. Should the submit button display “filled” when the API returns? At that instant the order can be durable while its reservation has yet to reach Risk. Give the dealer an order ID and a state that describes exactly what has happened. Throughout the lab, <strong>PENDING</strong> means Orders has recorded the terms and an intention to ask for funds. <strong>READY</strong> means Risk has confirmed the reservation.</p>
+<p>You will build two independently running Spring Boot processes, each with a PostgreSQL database. A small Java library supplies the message envelope and delivery infrastructure. Kafka carries commands in one direction and replies in the other. Hazelcast serves a dealer-board view. You can follow the series with basic Java, SQL and HTTP knowledge. Work through the code and failure timelines in about 75–100 minutes. Allow additional time to install tools and run the exercises.</p>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Owner</th>
+<th>Durable facts</th>
+<th>Question it can answer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Orders, port 8080</td>
+<td>Original client ID, terms, lifecycle, outgoing commands, processed replies</td>
+<td>Can I accept a fill for this order now?</td>
+</tr>
+<tr class="even">
+<td>Risk, port 8081</td>
+<td>ALPHA cash, one hold per order, outgoing replies, processed commands</td>
+<td>Can another £250 be reserved?</td>
+</tr>
+<tr class="odd">
+<td>Kafka, port 9092</td>
+<td>Records and group progress, subject to retention</td>
+<td>What has been delivered to this partition?</td>
+</tr>
+<tr class="even">
+<td>Hazelcast, port 5701</td>
+<td>Short-lived copies of display state</td>
+<td>What state was recently read for this board tile?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Draw a vertical line between the two PostgreSQL databases. Every business operation on either side of that line can use a local database transaction. Nothing in a JDBC transaction commits rows on the other side. The rest of the design follows from deciding what each side can promise while the other is asleep.</p>
+<p><strong>Domain assumptions.</strong> All orders are buys for ALPHA in DEMO, quantities are whole units, prices are positive integer pence, and our simulated venue fills the entire order at the submitted price. The fill button represents a confirmed simulated execution. Real venue routing, partial fills, fees, FX and settlement require additional state. Lesson five works through what changes when a fill becomes irrevocable.</p>
+<figure class="instrument"><figcaption>One request crosses three independently observable boundaries</figcaption><div class="lanes"><div><small>01 · HTTP</small><b>Orders commits</b>PENDING and a durable command.</div><div><small>02 · Kafka</small><b>Risk reserves</b>£250 leaves available cash.</div><div><small>03 · Kafka</small><b>Orders confirms</b>READY appears after the reply.</div></div></figure></section><section id="create-the-workspace-and-pin-the-toolchain"><h2>2. Create the workspace and pin the toolchain</h2><p>Use JDK 21, Docker with Compose v2, and a shell. The examples use Bash, including WSL on Windows. A JDK supplies a compiler as well as a runtime. The course targets Spring Boot 3.5.9, Gradle 8.14.3, PostgreSQL 16, Apache Kafka 3.9.1 in KRaft mode and Hazelcast 5.5.0. Spring Boot's dependency platform selects compatible Spring Kafka, Flyway, JDBC driver and Lombok versions. The explicit Hazelcast version aligns the Java client with the lab member.</p>
+<p><a href="sterling-oms.zip">Download the complete Gradle project</a>. For a guided build, make an empty directory and create each file at the path printed over its listing. The archive is the finished tree and includes the Gradle wrapper. Copy its gradlew, gradlew.bat and gradle directory into the empty directory, or generate these with an installed Gradle 8.14.3 using gradle wrapper. To run the finished example immediately, unpack the archive and work inside sterling-oms. The wrapper downloads Gradle on first execution. Dependency resolution also needs internet on a cold machine.</p>
+<figure class="code"><figcaption>Terminal · project root</figcaption><pre><code>java<span class="w"> </span>-version
+docker<span class="w"> </span>compose<span class="w"> </span>version
+mkdir<span class="w"> </span>-p<span class="w"> </span>sterling-oms/<span class="o">{</span>messaging,orders,risk<span class="o">}</span>
+<span class="nb">cd</span><span class="w"> </span>sterling-oms
+<span class="c1"># After copying the wrapper files</span>
+chmod<span class="w"> </span>+x<span class="w"> </span>gradlew
+./gradlew<span class="w"> </span>--version</code></pre></figure>
+<figure class="code"><figcaption>settings.gradle</figcaption><pre><code><span class="n">rootProject</span><span class="o">.</span><span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'sterling-oms'</span>
+<span class="n">include</span><span class="w"> </span><span class="s1">'messaging'</span><span class="o">,</span><span class="w"> </span><span class="s1">'orders'</span><span class="o">,</span><span class="w"> </span><span class="s1">'risk'</span></code></pre></figure>
+<figure class="code"><figcaption>build.gradle</figcaption><pre><code><span class="n">buildscript</span><span class="w"> </span><span class="o">{</span>
+<span class="w">    </span><span class="n">repositories</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">mavenCentral</span><span class="o">()</span><span class="w"> </span><span class="o">}</span>
+<span class="w">    </span><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">classpath</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-gradle-plugin:3.5.9'</span><span class="w"> </span><span class="o">}</span>
+<span class="o">}</span>
+<span class="n">subprojects</span><span class="w"> </span><span class="o">{</span>
+<span class="w">    </span><span class="n">apply</span><span class="w"> </span><span class="nl">plugin:</span><span class="w"> </span><span class="s1">'java'</span>
+<span class="w">    </span><span class="n">repositories</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">mavenCentral</span><span class="o">()</span><span class="w"> </span><span class="o">}</span>
+<span class="w">    </span><span class="n">java</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">toolchain</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">languageVersion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">JavaLanguageVersion</span><span class="o">.</span><span class="na">of</span><span class="o">(</span><span class="mi">21</span><span class="o">)</span><span class="w"> </span><span class="o">}</span><span class="w"> </span><span class="o">}</span>
+<span class="w">    </span><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="n">platform</span><span class="o">(</span><span class="s1">'org.springframework.boot:spring-boot-dependencies:3.5.9'</span><span class="o">)</span>
+<span class="w">        </span><span class="n">annotationProcessor</span><span class="w"> </span><span class="n">platform</span><span class="o">(</span><span class="s1">'org.springframework.boot:spring-boot-dependencies:3.5.9'</span><span class="o">)</span>
+<span class="w">        </span><span class="n">compileOnly</span><span class="w"> </span><span class="s1">'org.projectlombok:lombok'</span>
+<span class="w">        </span><span class="n">annotationProcessor</span><span class="w"> </span><span class="s1">'org.projectlombok:lombok'</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-starter-jdbc'</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'org.springframework.kafka:spring-kafka'</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'com.fasterxml.jackson.core:jackson-databind'</span>
+<span class="w">        </span><span class="n">testImplementation</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-starter-test'</span>
+<span class="w">        </span><span class="n">testRuntimeOnly</span><span class="w"> </span><span class="s1">'org.junit.platform:junit-platform-launcher'</span>
+<span class="w">    </span><span class="o">}</span>
+<span class="w">    </span><span class="n">tasks</span><span class="o">.</span><span class="na">withType</span><span class="o">(</span><span class="n">JavaCompile</span><span class="o">).</span><span class="na">configureEach</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">options</span><span class="o">.</span><span class="na">compilerArgs</span><span class="o">.</span><span class="na">add</span><span class="o">(</span><span class="s1">'-parameters'</span><span class="o">)</span><span class="w"> </span><span class="o">}</span>
+<span class="w">    </span><span class="n">tasks</span><span class="o">.</span><span class="na">withType</span><span class="o">(</span><span class="n">Test</span><span class="o">).</span><span class="na">configureEach</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">useJUnitPlatform</span><span class="o">()</span><span class="w"> </span><span class="o">}</span>
+<span class="o">}</span>
+<span class="n">configure</span><span class="o">([</span><span class="n">project</span><span class="o">(</span><span class="s1">':orders'</span><span class="o">),</span><span class="w"> </span><span class="n">project</span><span class="o">(</span><span class="s1">':risk'</span><span class="o">)])</span><span class="w"> </span><span class="o">{</span>
+<span class="w">    </span><span class="n">apply</span><span class="w"> </span><span class="nl">plugin:</span><span class="w"> </span><span class="s1">'org.springframework.boot'</span>
+<span class="w">    </span><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="n">project</span><span class="o">(</span><span class="s1">':messaging'</span><span class="o">)</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-starter-web'</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'org.springframework.boot:spring-boot-starter-actuator'</span>
+<span class="w">        </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'org.flywaydb:flyway-core'</span>
+<span class="w">        </span><span class="n">runtimeOnly</span><span class="w"> </span><span class="s1">'org.flywaydb:flyway-database-postgresql'</span>
+<span class="w">        </span><span class="n">runtimeOnly</span><span class="w"> </span><span class="s1">'org.postgresql:postgresql'</span>
+<span class="w">    </span><span class="o">}</span>
+<span class="o">}</span>
+<span class="n">project</span><span class="o">(</span><span class="s1">':orders'</span><span class="o">)</span><span class="w"> </span><span class="o">{</span>
+<span class="w">    </span><span class="n">dependencies</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">implementation</span><span class="w"> </span><span class="s1">'com.hazelcast:hazelcast:5.5.0'</span><span class="w"> </span><span class="o">}</span>
+<span class="o">}</span></code></pre></figure><p>The root project is a build coordinator. The messaging subproject produces a normal JAR. Orders and Risk produce executable Boot JARs with their own main classes. A project dependency makes shared classes visible at compile time and packages them at runtime. It does not put the services in the same JVM. Deploying a new Orders JAR cannot change a running Risk process.</p>
+<p>Read the build from the annotation processor's perspective. Lombok needs to be on the compiler's annotation-processing path to generate the constructor and on the compile classpath so javac can resolve the annotation. compileOnly keeps Lombok out of the application runtime. The generated bytecode has an ordinary constructor. Spring injects its arguments without a Lombok plugin on the server. Bug to recognise: an IDE that builds differently from Gradle may show missing constructors while ./gradlew build succeeds. Inspect IDE annotation processing and project import before editing working Java.</p>
+<p>The -parameters flag retains parameter names, which lets Spring bind the named path parameter in our controllers. The shared implementation uses Spring JDBC deliberately. Its affected-row count will decide which of two concurrent requests wins. You can implement this with JPA too, but dirty checking an entity adds a read/write sequence whose conflict behaviour must be made explicit.</p>
+<h3 id="find-your-way-around-the-build">Find your way around the build</h3>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Project path</th>
+<th>Put these files here</th>
+<th>What Gradle does with them</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>messaging/src/main/java/desk/messaging</td>
+<td>Wire, Transport, Delivery, Relay</td>
+<td>Compiles ordinary classes into a reusable JAR</td>
+</tr>
+<tr class="even">
+<td>orders/src/main/java/desk/orders</td>
+<td>Application, OrderApi, OrderBook, Listener, Views, Board</td>
+<td>Packages the HTTP API, saga and board into the Orders executable</td>
+</tr>
+<tr class="odd">
+<td>risk/src/main/java/desk/risk</td>
+<td>Application, CashLedger, Listener</td>
+<td>Packages the financial state owner into Risk</td>
+</tr>
+<tr class="even">
+<td>Each service's src/main/resources</td>
+<td>application.properties and db/migration/*.sql</td>
+<td>Copies configuration and migration scripts onto that service's classpath</td>
+</tr>
+<tr class="odd">
+<td>messaging/src/test/java/desk/messaging</td>
+<td>WireTest</td>
+<td>Runs contract fixtures with JUnit on the test classpath</td>
+</tr>
+</tbody>
+</table></div>
+<p>It is safe for both modules to have an Application class because the package names differ and each executable has one entry point. The classpath distinction also explains why copying Risk's V2 migration into Orders would create cash tables in the wrong database. Look at which JAR contains a resource and which data source that process uses.</p>
+</section><section id="start-the-infrastructure"><h2>3. Start the infrastructure</h2>
+<figure class="code"><figcaption>compose.yaml</figcaption><pre><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">orders-db</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres:16</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> POSTGRES_DB</span><span class="p">:</span><span class="w"> </span><span class="nv">orders</span><span class="p p-Indicator">,</span><span class="nt"> POSTGRES_USER</span><span class="p">:</span><span class="w"> </span><span class="nv">orders</span><span class="p p-Indicator">,</span><span class="nt"> POSTGRES_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="nv">lab</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"127.0.0.1:5433:5432"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">orders-data</span><span class="p p-Indicator">:</span><span class="nv">/var/lib/postgresql/data</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">risk-db</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">postgres:16</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> POSTGRES_DB</span><span class="p">:</span><span class="w"> </span><span class="nv">risk</span><span class="p p-Indicator">,</span><span class="nt"> POSTGRES_USER</span><span class="p">:</span><span class="w"> </span><span class="nv">risk</span><span class="p p-Indicator">,</span><span class="nt"> POSTGRES_PASSWORD</span><span class="p">:</span><span class="w"> </span><span class="nv">lab</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"127.0.0.1:5434:5432"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">risk-data</span><span class="p p-Indicator">:</span><span class="nv">/var/lib/postgresql/data</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">kafka</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">apache/kafka:3.9.1</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"127.0.0.1:9092:9092"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">KAFKA_NODE_ID</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">      </span><span class="nt">KAFKA_PROCESS_ROLES</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">broker,controller</span>
+<span class="w">      </span><span class="nt">KAFKA_CONTROLLER_QUORUM_VOTERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1@localhost:9093</span>
+<span class="w">      </span><span class="nt">KAFKA_LISTENERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PLAINTEXT://:9092,CONTROLLER://:9093</span>
+<span class="w">      </span><span class="nt">KAFKA_ADVERTISED_LISTENERS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PLAINTEXT://localhost:9092</span>
+<span class="w">      </span><span class="nt">KAFKA_LISTENER_SECURITY_PROTOCOL_MAP</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT</span>
+<span class="w">      </span><span class="nt">KAFKA_CONTROLLER_LISTENER_NAMES</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CONTROLLER</span>
+<span class="w">      </span><span class="nt">KAFKA_INTER_BROKER_LISTENER_NAME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PLAINTEXT</span>
+<span class="w">      </span><span class="nt">KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">      </span><span class="nt">KAFKA_AUTO_CREATE_TOPICS_ENABLE</span><span class="p">:</span><span class="w"> </span><span class="s">'false'</span>
+<span class="w">      </span><span class="nt">KAFKA_LOG_DIRS</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/var/lib/kafka/data</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">broker-data</span><span class="p p-Indicator">:</span><span class="nv">/var/lib/kafka/data</span><span class="p p-Indicator">]</span>
+<span class="w">  </span><span class="nt">cache</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hazelcast/hazelcast:5.5.0</span>
+<span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"127.0.0.1:5701:5701"</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt"> HZ_CLUSTERNAME</span><span class="p">:</span><span class="w"> </span><span class="nv">oms-lab</span><span class="w"> </span><span class="p p-Indicator">}</span>
+<span class="nt">volumes</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">orders-data</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+<span class="w">  </span><span class="nt">risk-data</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+<span class="w">  </span><span class="nt">broker-data</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span></code></pre></figure><p>The two database containers each listen on 5432 internally. On your host, Orders connects on 5433 and Risk on 5434. The Java applications run on your host for easy debugging. Kafka returns its advertised address in metadata after bootstrap. With a host-based application that address must be reachable from the host. If you move the Java applications inside Compose, localhost will refer to their own containers. Configure a separate internal listener and use Compose service names for PostgreSQL and Hazelcast.</p>
+<p>The volumes keep the broker log and database contents when you stop the stack. A single combined controller/broker makes a small lab. One replica means one available copy even with acks=all. In a multi-broker deployment, replication factor, minimum in-sync replicas and the producer acknowledgment policy must be designed together. A second PostgreSQL container provides an ownership boundary you can enforce and inspect separately.</p>
+<figure class="code"><figcaption>Terminal · project root</figcaption><pre><code>docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+docker<span class="w"> </span>compose<span class="w"> </span>ps
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>orders-db<span class="w"> </span>pg_isready<span class="w"> </span>-U<span class="w"> </span>orders<span class="w"> </span>-d<span class="w"> </span>orders
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>risk-db<span class="w"> </span>pg_isready<span class="w"> </span>-U<span class="w"> </span>risk<span class="w"> </span>-d<span class="w"> </span>risk
+docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-T<span class="w"> </span>kafka<span class="w"> </span>/opt/kafka/bin/kafka-topics.sh<span class="w"> </span>--bootstrap-server<span class="w"> </span>localhost:9092<span class="w"> </span>--list</code></pre></figure><p>An empty topic list is fine on the first run. A successful TCP connection only tells you a port accepted traffic. An SQL statement checks database, credentials and database name together. Try SELECT current_database(), current_user; through psql on each instance. If both return orders, trace the host port and URL before adding a repository class.</p>
+</section><section id="give-each-service-an-entry-point"><h2>4. Give each service an entry point</h2>
+<figure class="code"><figcaption>orders/src/main/java/desk/orders/Application.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.orders</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.SpringApplication</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.autoconfigure.SpringBootApplication</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.scheduling.annotation.EnableScheduling</span><span class="p">;</span>
+
+<span class="nd">@EnableScheduling</span>
+<span class="nd">@SpringBootApplication</span><span class="p">(</span><span class="n">scanBasePackages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"desk.orders"</span><span class="p">,</span><span class="w"> </span><span class="s">"desk.messaging"</span><span class="p">})</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Application</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">SpringApplication</span><span class="p">.</span><span class="na">run</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+<figure class="code"><figcaption>risk/src/main/java/desk/risk/Application.java</figcaption><pre><code><span class="kn">package</span><span class="w"> </span><span class="nn">desk.risk</span><span class="p">;</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.SpringApplication</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.boot.autoconfigure.SpringBootApplication</span><span class="p">;</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">org.springframework.scheduling.annotation.EnableScheduling</span><span class="p">;</span>
+
+<span class="nd">@EnableScheduling</span>
+<span class="nd">@SpringBootApplication</span><span class="p">(</span><span class="n">scanBasePackages</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="s">"desk.risk"</span><span class="p">,</span><span class="w"> </span><span class="s">"desk.messaging"</span><span class="p">})</span>
+<span class="kd">public</span><span class="w"> </span><span class="kd">class</span> <span class="nc">Application</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">public</span><span class="w"> </span><span class="kd">static</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">String</span><span class="o">[]</span><span class="w"> </span><span class="n">args</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">SpringApplication</span><span class="p">.</span><span class="na">run</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="na">class</span><span class="p">,</span><span class="w"> </span><span class="n">args</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span></code></pre></figure>
+<figure class="code"><figcaption>orders/src/main/resources/application.properties</figcaption><pre><code><span class="na">server.port</span><span class="o">=</span><span class="s">8080</span>
+<span class="na">server.address</span><span class="o">=</span><span class="s">127.0.0.1</span>
+<span class="na">spring.application.name</span><span class="o">=</span><span class="s">orders</span>
+<span class="na">spring.datasource.url</span><span class="o">=</span><span class="s">jdbc:postgresql://localhost:5433/orders</span>
+<span class="na">spring.datasource.username</span><span class="o">=</span><span class="s">orders</span>
+<span class="na">spring.datasource.password</span><span class="o">=</span><span class="s">lab</span>
+<span class="na">spring.datasource.hikari.maximum-pool-size</span><span class="o">=</span><span class="s">8</span>
+<span class="na">spring.kafka.bootstrap-servers</span><span class="o">=</span><span class="s">localhost:9092</span>
+<span class="na">spring.kafka.consumer.auto-offset-reset</span><span class="o">=</span><span class="s">earliest</span>
+<span class="na">spring.kafka.consumer.enable-auto-commit</span><span class="o">=</span><span class="s">false</span>
+<span class="na">spring.kafka.listener.ack-mode</span><span class="o">=</span><span class="s">record</span>
+<span class="na">spring.kafka.producer.acks</span><span class="o">=</span><span class="s">all</span>
+<span class="na">spring.kafka.producer.properties[enable.idempotence]</span><span class="o">=</span><span class="s">true</span>
+<span class="na">spring.kafka.producer.properties[max.block.ms]</span><span class="o">=</span><span class="s">3000</span>
+<span class="na">spring.kafka.producer.properties[delivery.timeout.ms]</span><span class="o">=</span><span class="s">10000</span>
+<span class="na">spring.kafka.producer.properties[request.timeout.ms]</span><span class="o">=</span><span class="s">5000</span>
+<span class="na">spring.kafka.admin.fail-fast</span><span class="o">=</span><span class="s">true</span>
+<span class="na">management.endpoints.web.exposure.include</span><span class="o">=</span><span class="s">health,info,metrics</span></code></pre></figure>
+<figure class="code"><figcaption>risk/src/main/resources/application.properties</figcaption><pre><code><span class="na">server.port</span><span class="o">=</span><span class="s">8081</span>
+<span class="na">server.address</span><span class="o">=</span><span class="s">127.0.0.1</span>
+<span class="na">spring.application.name</span><span class="o">=</span><span class="s">risk</span>
+<span class="na">spring.datasource.url</span><span class="o">=</span><span class="s">jdbc:postgresql://localhost:5434/risk</span>
+<span class="na">spring.datasource.username</span><span class="o">=</span><span class="s">risk</span>
+<span class="na">spring.datasource.password</span><span class="o">=</span><span class="s">lab</span>
+<span class="na">spring.datasource.hikari.maximum-pool-size</span><span class="o">=</span><span class="s">8</span>
+<span class="na">spring.kafka.bootstrap-servers</span><span class="o">=</span><span class="s">localhost:9092</span>
+<span class="na">spring.kafka.consumer.auto-offset-reset</span><span class="o">=</span><span class="s">earliest</span>
+<span class="na">spring.kafka.consumer.enable-auto-commit</span><span class="o">=</span><span class="s">false</span>
+<span class="na">spring.kafka.listener.ack-mode</span><span class="o">=</span><span class="s">record</span>
+<span class="na">spring.kafka.producer.acks</span><span class="o">=</span><span class="s">all</span>
+<span class="na">spring.kafka.producer.properties[enable.idempotence]</span><span class="o">=</span><span class="s">true</span>
+<span class="na">spring.kafka.producer.properties[max.block.ms]</span><span class="o">=</span><span class="s">3000</span>
+<span class="na">spring.kafka.producer.properties[delivery.timeout.ms]</span><span class="o">=</span><span class="s">10000</span>
+<span class="na">spring.kafka.producer.properties[request.timeout.ms]</span><span class="o">=</span><span class="s">5000</span>
+<span class="na">spring.kafka.admin.fail-fast</span><span class="o">=</span><span class="s">true</span>
+<span class="na">management.endpoints.web.exposure.include</span><span class="o">=</span><span class="s">health,info,metrics</span></code></pre></figure><p>Component scanning begins at the packages named here. A class in a sibling package would otherwise sit outside the scan. Each application deliberately imports the messaging components and its own components. The gradle project boundary also prevents one service from calling the other's repository by accident. The scheduling annotation enables the relay added in lesson three.</p>
+<p>HikariCP lends a connection from a pool to each database transaction. Eight is a lab cap per service instance. With five instances of each service the potential total is eighty connections across two databases, before migration tools, consoles or monitoring. Long transactions waiting on a broker consume some of these slots. Tune with connection wait time and database capacity in hand.</p>
+<figure class="code"><figcaption>Terminal · project root</figcaption><pre><code>./gradlew<span class="w"> </span>projects
+./gradlew<span class="w"> </span>:orders:bootJar<span class="w"> </span>:risk:bootJar
+<span class="c1"># Run in separate terminals from the project root</span>
+./gradlew<span class="w"> </span>:orders:bootRun
+./gradlew<span class="w"> </span>:risk:bootRun
+<span class="c1"># Third terminal</span>
+curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8080/actuator/health
+curl<span class="w"> </span>-s<span class="w"> </span>http://localhost:8081/actuator/health</code></pre></figure><p>At this stage of a hand build, the applications have a health endpoint but no order endpoint. The finished archive also runs the migrations, creates topics and connects the cache. Both health endpoints should report UP once dependencies are available. If a port is occupied, start the affected service with a new SERVER_PORT and adjust the calls. If only the database container is “running”, wait for pg_isready before restarting the application.</p>
+<p><strong>Checkpoint.</strong> Identify the PID you would stop to pause reservations while continuing to accept submissions. It is Risk. In the next lesson the dealer's request will return as soon as Orders commits, even while Risk is stopped.</p>
+</section><section id="technical-references"><h2>Technical references</h2><p><a href="https://docs.spring.io/spring-boot/3.5/system-requirements.html">Spring Boot 3.5 system requirements</a> · <a href="https://projectlombok.org/setup/gradle">Lombok Gradle configuration</a> · <a href="https://hub.docker.com/r/apache/kafka">Apache Kafka container</a> · <a href="https://docs.gradle.org/current/userguide/multi_project_builds.html">Gradle multi-project builds</a></p>
+</section><nav class="turn" aria-label="Reading order"><a href="02%20Accept%20an%20order%20atomically.html">Accept an order atomically →</a></nav></main></div></body></html>
