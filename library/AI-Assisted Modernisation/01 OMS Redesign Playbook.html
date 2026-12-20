@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OMS redesign playbook</title>
+<meta name="claude:search" content="A practical playbook for redesigning an order management system with LLM agents, deciding between refactoring in place and rebuilding from scratch. It walks through each phase with the tools, agent setup and copyable prompts to use. Laid out like a Swiss timetable, with large phase numerals, black type on white and red for the decision point. Also called a modernisation runbook or legacy migration framework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#0b0b0b,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--code:light-dark(#f5f5f5,#161616)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,3.4vw,40px)}h3{font-size:19px;margin-top:28px}
+p{max-width:70ch}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+.small{font-size:13px;color:var(--grey)}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{border-top:10px solid var(--ink)}
+header h1{font-size:clamp(34px,5.4vw,56px);max-width:18ch}
+.lede{font-size:clamp(17px,1.6vw,20px);margin:18px 0 0;max-width:62ch}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin-top:clamp(28px,4vw,48px);border-top:3px solid var(--ink)}
+.step{padding:14px 16px 18px 0;border-right:1px solid var(--line);position:relative}
+.step:last-child{border-right:0}
+.step b{display:block;font-stretch:112%;font-weight:800;font-size:44px;line-height:1}
+.step span{display:block;font-weight:700;margin-top:6px}
+.step small{display:block;color:var(--grey);font-size:13px;margin-top:4px}
+.step.key{background:var(--red);color:#fff;padding-left:16px}
+.step.key small{color:#fff}
+.fork{display:grid;gap:6px;margin-top:10px}
+.fork i{font-style:normal;font-size:13px;border:1.5px solid #fff;padding:4px 8px}
+.loop{margin-top:10px;font-size:13px;color:var(--grey);border-top:2px dashed var(--line);padding-top:8px}
+.nav{display:flex;gap:18px;padding-block:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:28px;white-space:nowrap}
+.nav a{text-decoration:none;font-weight:600}
+.nav a:hover{color:var(--red)}
+</style>
+<header class="band">
+<div class="wrap">
+<h1>OMS redesign playbook</h1>
+<p class="lede">Decide refactor or rebuild one bounded context at a time, from measured evidence. Build a behavioural oracle and an executable spec first. Then let regeneration probes show where the spec already captures the system, and strangle the legacy one context at a time.</p>
+<div class="flow" aria-label="Phases of the framework">
+<div class="step"><b>0</b><span>Oracle</span><small>Capture and replay real order flow</small></div>
+<div class="step"><b>1</b><span>Archaeology</span><small>Cited rule catalogue and code graph</small></div>
+<div class="step"><b>2</b><span>Spec</span><small>Formal lifecycle, decision tables, contracts</small></div>
+<div class="step key"><b>3</b><span>Probe</span><small>Code generated from spec alone, replayed against oracle</small>
+<div class="fork"><i>High pass rate: rebuild</i><i>Low pass rate: refactor in place</i></div></div>
+<div class="step"><b>4</b><span>Strangle</span><small>Shadow, then canary by instrument type</small></div>
+<div class="step"><b>5</b><span>Govern</span><small>Traceability and drift checks, throughout</small></div>
+</div>
+<p class="loop">When a probe fails, the diffs show what the spec is missing: fix the spec and probe again.</p>
+<nav class="nav scroll" aria-label="Sections">
+<a href="#stack">Toolchain</a><a href="#repo">Repo and agents</a><a href="#p0">0 Oracle</a><a href="#p1">1 Archaeology</a><a href="#p2">2 Spec</a><a href="#p3">3 Probe</a><a href="#p4">4 Strangle</a><a href="#p5">5 Govern</a><a href="#start">Where to start</a>
+</nav>
+</div>
+</header>
+
+<style>
+table{border-collapse:collapse;width:100%;margin-top:18px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+td:first-child{font-weight:700;white-space:nowrap}
+.note{background:var(--soft);padding:14px 16px;margin-top:18px;max-width:80ch}
+</style>
+<section class="band" id="stack">
+<div class="wrap">
+<h2>One toolchain, chosen per layer</h2>
+<p>I don't know your stack, so where it matters the Java and .NET options are shown side by side. Pick one per row and don't mix tools within a layer.</p>
+<table class="stack">
+<thead><tr><th>Layer</th><th>Tools</th><th>What it gives you</th></tr></thead>
+<tbody>
+<tr><td>Agents</td><td>Claude Code (interactive, plus headless <code>claude -p</code>), subagents in <code>.claude/agents</code>, hooks, skills, the Claude Agent SDK for custom loops</td><td>Parallel workers with separate roles, scriptable in CI</td></tr>
+<tr><td>Capture</td><td>FIX session logs or a drop copy via QuickFIX/J or QuickFIX/n, Debezium CDC on the OMS database, Kafka topic mirroring, OpenTelemetry traces keyed on order id</td><td>Every input and output for each order, joined up</td></tr>
+<tr><td>Storage</td><td>Parquet in object storage, queried with DuckDB</td><td>Cheap months of history, fast ad hoc slicing</td></tr>
+<tr><td>Code graph</td><td>SCIP indexers (scip-java, scip-dotnet) or tree-sitter into Neo4j, exposed to agents through an MCP server; jQAssistant or NDepend for metrics; CodeQL for data flow; git churn via code-maat</td><td>Agents query structure instead of guessing from grep</td></tr>
+<tr><td>Spec</td><td>Quint (or TLA+ with TLC or Apalache), YAML or DMN decision tables, FIX Orchestra, AsyncAPI, OpenAPI, ADRs in markdown</td><td>Behaviour you can model-check, diff and generate from</td></tr>
+<tr><td>Testing</td><td>ApprovalTests or Verify (snapshots), jqwik or FsCheck (properties), PIT or Stryker.NET (mutation), Pact (contracts), ArchUnit or NetArchTest (boundaries), Testcontainers and WireMock</td><td>Tests that agents can't game</td></tr>
+<tr><td>Rollout</td><td>OpenFeature flags at the anti-corruption layer, duplicated event stream for shadow mode, outbound FIX swapped for a recorder</td><td>Cutover by instrument type and portfolio, instant rollback</td></tr>
+</tbody>
+</table>
+<p class="note">Run agents through whatever enterprise deployment and data controls your fund has approved, and mask client and fund identifiers in captures before they leave production.</p>
+</div>
+</section>
+
+<style>
+.code{position:relative;margin-top:14px}
+.code pre{background:var(--code);border-left:4px solid var(--ink);padding:16px 16px 16px 18px;margin:0;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.code.prompt pre{border-left-color:var(--red);white-space:pre-wrap}
+.code .lab{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.copy{position:absolute;top:28px;right:8px;min-height:36px;padding:0 12px;font:600 13px Archivo,sans-serif;background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+</style>
+<section class="band" id="repo" style="background:var(--soft)">
+<div class="wrap">
+<h2>The spec lives in the repo, and the agents run from it</h2>
+<p>One repository holds the spec, the evidence and the agent definitions. Generated code goes in its own service repos. Humans review changes to <code>spec/</code>. CI and the oracle check everything else.</p>
+<div class="two">
+<div class="code"><span class="lab">Repository layout</span><pre>oms-modernisation/
+  CLAUDE.md
+  spec/
+    glossary.md
+    contexts/allocation/
+      context.md
+      lifecycle.qnt        state machine
+      rules/*.yaml         decision tables
+      contracts/           AsyncAPI, OpenAPI, FIX Orchestra
+      nfr.md
+  archaeology/
+    rules/*.yaml           cited rule catalogue
+    instrument-matrix.csv
+  oracle/
+    harness/               replay runner, fixtures
+    datasets.md            pointers to captures, never data
+  probes/allocation/run-*/
+  prompts/*.md             versioned, hashed into evidence
+  .claude/
+    agents/                one file per role
+    settings.json          permissions, hooks</pre></div>
+<div class="code"><span class="lab">CLAUDE.md (example, assumes Gradle)</span><pre># OMS modernisation
+- spec/ is the source of truth. Code that changes
+  order state cites a RULE id in a comment.
+- Never edit spec/ and service code in one change.
+  Spec changes need the context owner's review.
+- Build: ./gradlew build   Test: ./gradlew test
+- Replay: ./oracle/harness/replay --help
+- Money and quantity: BigDecimal, never double.
+- Never touch FIX session config or routing/
+  without an approved ticket.
+- If the spec is ambiguous, stop and write the
+  question to questions.md. Don't guess.</pre></div>
+</div>
+<h3>Agent roles</h3>
+<table class="stack">
+<thead><tr><th>Agent</th><th>Sees</th><th>Produces</th></tr></thead>
+<tbody>
+<tr><td>archaeologist</td><td>Legacy code, code graph</td><td>Rule catalogue, instrument matrix, nondeterminism map</td></tr>
+<tr><td>spec-writer</td><td>Rule catalogue, domain notes</td><td>Quint models, decision tables, contracts</td></tr>
+<tr><td>implementer</td><td>Spec, target service repo</td><td>Code citing RULE ids</td></tr>
+<tr><td>spec-tester</td><td>Spec only, in its own worktree</td><td>Example, property and contract tests</td></tr>
+<tr><td>reviewer</td><td>Diff, spec, test results</td><td>Spec compliance and traceability findings</td></tr>
+<tr><td>diff-triager</td><td>Oracle diffs, spec</td><td>Clustered, classified discrepancies</td></tr>
+<tr><td>drift-checker</td><td>Spec, main branch</td><td>Nightly drift report</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<style>
+.phase{display:grid;grid-template-columns:clamp(64px,12vw,150px) minmax(0,1fr);gap:clamp(12px,3vw,40px);border-top:3px solid var(--ink)}
+.num{font-stretch:112%;font-weight:800;font-size:clamp(64px,11vw,140px);line-height:.85;padding-top:10px}
+.phase.key .num{color:var(--red)}
+.phase h2{margin-top:14px}
+.phase ul{padding-left:20px;max-width:80ch}
+.phase li{margin:6px 0}
+@media(max-width:600px){.phase{grid-template-columns:1fr}.num{font-size:64px}}
+</style>
+<section class="band" id="p0">
+<div class="wrap phase">
+<div class="num">0</div>
+<div>
+<h2>Oracle: record what the system really does</h2>
+<p>Capture every order's inputs and outputs, then make replay deterministic. This takes some engineering and only a little LLM work. Use agents for one job here: finding every source of non-determinism.</p>
+<ul>
+<li><b>Inputs:</b> order instructions, amendments, cancels, market and reference data snapshots, compliance engine responses.</li>
+<li><b>Outputs:</b> outbound FIX messages, compliance decisions, allocations, bookings, state transitions (from CDC).</li>
+<li><b>Determinism seams:</b> inject the clock (<code>java.time.Clock</code> or .NET <code>TimeProvider</code>), the id generator and every external call. Stub externals with WireMock and run dependencies in Testcontainers.</li>
+<li><b>Normalise before comparing:</b> timestamps, generated ids, map ordering and rounding within agreed tolerances.</li>
+</ul>
+<div class="code prompt"><span class="lab">Prompt: nondeterminism map (archaeologist)</span><pre>You are preparing the OMS for deterministic replay. Using the code graph MCP tools and the source, list every source of non-determinism that can affect order state or any outbound message: wall-clock reads, random numbers, GUID or sequence generation, timers and thread scheduling, calls to market data, reference data, brokers or the compliance engine, and configuration read at runtime.
+
+For each one give: file:line, the call path to the order-affecting output, and the smallest seam (an interface plus an injection point) that would let a replay harness control it.
+
+Output JSON matching schemas/nondeterminism.json. Do not change any code.</pre></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="p1" style="background:var(--soft)">
+<div class="wrap phase">
+<div class="num">1</div>
+<div>
+<h2>Archaeology: rules with citations, checked by deterministic tools</h2>
+<p>Use deterministic tools to produce the graph and the metrics. Use agents to read the code and explain it, citing every claim. Run one headless agent per module in parallel, each writing structured output that a script then merges.</p>
+<div class="code"><span class="lab">Fan out across modules</span><pre>for m in $(cat archaeology/modules.txt); do
+  claude -p "$(sed "s/{{module}}/$m/" prompts/extract-rules.md)" \
+    --output-format json > archaeology/raw/$m.json &amp;
+done; wait
+python tools/merge_rules.py archaeology/raw &gt; archaeology/rules/all.yaml</pre></div>
+<div class="code prompt"><span class="lab">Prompt: rule extraction</span><pre>Extract every business rule in module {{module}}. A rule is any branch that changes an order's state, quantity, price, route, allocation, compliance outcome or an outbound message.
+
+For each rule output: id (RULE-{{CTX}}-nnn), a plain-English statement, conditions, outcome, the instrument types it applies to, file:line for every branch involved, and confidence (high, medium or low) with a reason.
+
+If two code paths implement the same rule differently, emit both and mark CONFLICT. Then write one characterisation test per rule, using the fixtures in oracle/harness, that pins today's behaviour even where it looks like a bug.</pre></div>
+<div class="code prompt"><span class="lab">Prompt: instrument-type matrix</span><pre>Find every place that dispatches on instrument type: switch statements, if-chains, lookup maps, factories and config lookups. Produce instrument-matrix.csv with columns: location, instrument types handled, behaviour per type in under 15 words, default-branch behaviour. Then list every instrument type that silently falls through to a default branch.</pre></div>
+<div class="code prompt"><span class="lab">Prompt: is it really a modular monolith?</span><pre>Attached are dependency metrics from jQAssistant (or NDepend) and the table-access map from CodeQL. Using only these numbers, identify: module pairs that share tables, dependency cycles, and calls across the intended module boundaries listed in architecture.md. Give a verdict per boundary: real today, leaky, or aspirational. Cite the metric behind every verdict and invent no figures.</pre></div>
+<p>A domain expert reviews every rule marked low confidence or CONFLICT. Those reviews are where the hidden knowledge comes out.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="p2">
+<div class="wrap phase">
+<div class="num">2</div>
+<div>
+<h2>Spec: the artefact you build from and review</h2>
+<p>Write the order lifecycle as a model you can check, the business rules as tables and the interfaces as contracts. Every element carries the RULE ids it came from, so you can trace from code to evidence and back.</p>
+<div class="code prompt"><span class="lab">Prompt: lifecycle model (spec-writer)</span><pre>From archaeology/rules/allocation*.yaml and the state transitions found in code, write spec/contexts/allocation/lifecycle.qnt: the states, one action per transition, and invariants for:
+- no fill is applied after a terminal state
+- filled quantity never exceeds order quantity
+- every fill is allocated exactly once
+- cancel/replace keeps an unbroken audit chain
+
+Run `quint typecheck`, then `quint run` for random simulation and `quint verify` for the invariants. Iterate until they pass. If a counterexample matches legacy behaviour, do not weaken the invariant: stop and record it in questions.md for the domain owner. Every action cites the RULE ids it implements.</pre></div>
+<div class="code"><span class="lab">What an invariant looks like (sketch)</span><pre>val noOverfill = orders.keys().forall(id =&gt;
+  orders.get(id).filledQty &lt;= orders.get(id).qty)</pre></div>
+<div class="code prompt"><span class="lab">Prompt: decision tables</span><pre>Convert RULE-ALLOC-* into decision tables in spec/contexts/allocation/rules/, one YAML file per decision, with condition columns, outcome columns and the RULE id on every row. After that, report any rows that overlap (two rows match the same input) and any gaps (an input no row matches), as questions rather than fixes.</pre></div>
+<p>For FIX, describe the venue and broker dialects in FIX Orchestra, so both the generated code and the tests read the same machine-readable definition.</p>
+</div>
+</div>
+</section>
+
+<style>
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;margin-top:18px;border-top:2px solid var(--ink)}
+.score div{padding:12px 16px 14px 0;border-bottom:1px solid var(--line)}
+.score b{display:block}
+.score span{font-size:14px;color:var(--grey)}
+</style>
+<section class="band" id="p3" style="background:var(--soft)">
+<div class="wrap phase key">
+<div class="num">3</div>
+<div>
+<h2>Probe: let regeneration decide</h2>
+<p>For one bounded context, generate a fresh implementation from the spec alone, then replay it against the oracle. Run at least three probes, because a single generation can be lucky or unlucky, and report the average pass rate and how much it varies.</p>
+<div class="code"><span class="lab">Isolation is structural, not a request in the prompt</span><pre>git worktree add ../probe-alloc-$RUN probe-base
+cd ../probe-alloc-$RUN
+git sparse-checkout set spec/contexts/allocation oracle/harness/api
+claude -p "$(cat prompts/probe.md)" --output-format json &gt; run.json
+../oms-modernisation/oracle/harness/replay \
+  --context allocation --impl ./build &gt; diffs.jsonl</pre></div>
+<div class="code prompt"><span class="lab">Prompt: probe implementer</span><pre>This worktree contains only the allocation spec and the replay harness API. Implement the allocation bounded context in {{language}} to the contracts in spec/contexts/allocation/contracts.
+
+Treat the spec as complete. Where it is ambiguous, choose the simplest reading and record it in assumptions.md with the spec clause. Generate unit tests from every decision-table row. Stop when the build passes and those tests pass.</pre></div>
+<div class="code prompt"><span class="lab">Prompt: diff triage (diff-triager)</span><pre>Each line of diffs.jsonl is one replayed order where legacy and candidate outputs differ. Cluster the diffs by root cause. For each cluster give: count, one representative order id, the spec clause involved, and a classification:
+- SPEC_GAP: legacy behaviour the spec doesn't describe
+- CANDIDATE_BUG: the spec is clear and the candidate is wrong
+- LEGACY_BUG: spec and candidate agree and legacy looks wrong
+- NOISE: timestamps, ordering or rounding within tolerance
+
+Never mark LEGACY_BUG as high confidence. Every LEGACY_BUG goes to the domain owner.</pre></div>
+<h3>Scorecard for each context</h3>
+<div class="score">
+<div><b>Probe pass rate</b><span>Matched orders over replayed orders, by instrument type, averaged over runs</span></div>
+<div><b>SPEC_GAP count</b><span>How much knowledge still exists only in the old code</span></div>
+<div><b>Oracle coverage</b><span>Share of rules hit by captured flow</span></div>
+<div><b>Code health</b><span>Coupling, churn and defect history from the graph and git</span></div>
+<div><b>Design divergence</b><span>How far the target shape differs from today</span></div>
+<div><b>Blast radius and regulatory weight</b><span>What breaks, and who must sign off</span></div>
+</div>
+<p>High pass rate and big divergence: rebuild. Many spec gaps that resist fixing, or a target close to today's shape: refactor in place behind the same seam. Agree the thresholds with your tech risk team before the first probe runs, not after.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="p4">
+<div class="wrap phase">
+<div class="num">4</div>
+<div>
+<h2>Strangle: separate roles, then shadow, then canary</h2>
+<p>This applies whichever path a context takes. The implementer and the tester never share context. Mutation testing grades the tests, and the oracle grades the code.</p>
+<div class="code"><span class="lab">.claude/agents/spec-tester.md</span><pre>---
+name: spec-tester
+description: Writes acceptance, property and contract tests
+  from spec/ only. Use for every new or changed RULE id.
+tools: Read, Write, Edit, Bash, Glob, Grep
+---
+You write tests from the spec alone. You never open service code.
+For each RULE id in the change:
+- one example test per decision-table row
+- one property test per invariant (jqwik or FsCheck)
+- a Pact contract test for each interface it touches
+Name every test after its RULE id. If a clause can't be
+tested as written, add it to questions.md.</pre></div>
+<p class="small">The subagent file defines the role. Hard isolation comes from running the tester as its own headless session in a sparse worktree, as in phase 3, with a PreToolUse hook that blocks reads outside <code>spec/</code> as a second guard.</p>
+<div class="code prompt"><span class="lab">Prompt: reviewer</span><pre>Review this change against the spec, not for style. Check that: every code path that changes order state cites a RULE id; every cited RULE exists and the behaviour matches its decision-table row; no behaviour appears that the spec doesn't describe; boundary rules in the ArchUnit/NetArchTest suite still hold. List findings by severity with file:line. Approve only if there are none at blocking severity.</pre></div>
+<ul>
+<li><b>Gates in CI:</b> build, spec-tester suite, mutation score on changed code (PIT or Stryker.NET) above the agreed threshold, replay of the oracle dataset with zero unexplained diffs.</li>
+<li><b>Shadow:</b> the candidate consumes a duplicated order event stream, outbound FIX goes to a recorder, and a job compares results with legacy continuously, by instrument type.</li>
+<li><b>Canary:</b> an OpenFeature flag at the anti-corruption layer routes one instrument type, then one portfolio, then more. Keep the legacy path warm for rollback.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" id="p5" style="background:var(--soft)">
+<div class="wrap phase">
+<div class="num">5</div>
+<div>
+<h2>Govern: every change carries its evidence</h2>
+<ul>
+<li><b>Evidence bundle per change:</b> spec commit, RULE ids, prompt file hashes, model id, test and mutation results, oracle dataset id and diff summary. Attach it to the PR automatically.</li>
+<li><b>Traceability gate:</b> a deterministic script fails CI if any catalogued RULE has no test, or any test cites a RULE that doesn't exist.</li>
+<li><b>Four-eyes:</b> on spec changes and on accepting oracle diffs, not line-by-line review of generated code.</li>
+<li><b>Human approval:</b> on pre-trade compliance and anything that sends orders to market, whatever the agents report.</li>
+</ul>
+<div class="code"><span class="lab">Nightly drift check (any CI; GitHub Actions can use anthropics/claude-code-action)</span><pre>claude -p "$(cat prompts/drift.md)" --output-format json &gt; drift.json
+python tools/traceability_gate.py spec/ services/ || exit 1</pre></div>
+<div class="code prompt"><span class="lab">Prompt: drift-checker</span><pre>Compare spec/contexts/** with the implementation on main. For each RULE id report: implemented (with file:line), tested (with test name), and test status from the latest run. Also list any code path that changes order state but cites no RULE id, and any RULE whose decision table changed since its code last changed. Write drift-report.md. Do not open PRs or change files.</pre></div>
+</div>
+</div>
+</section>
+
+<style>
+.start{border-top:10px solid var(--red)}
+.start ol{padding-left:22px;max-width:80ch}
+.start li{margin:10px 0}
+</style>
+<section class="band start" id="start">
+<div class="wrap">
+<h2>Where to start</h2>
+<p>My suggestion: pilot on allocation. Its inputs and outputs are clear, it's rule-heavy and it doesn't touch the market, so it shows the whole loop working at low risk.</p>
+<ol>
+<li>Capture allocation inputs and outputs and get one day replaying deterministically.</li>
+<li>Run archaeology on the allocation code and build its instrument matrix.</li>
+<li>Write the allocation spec and have domain owners review the conflicts.</li>
+<li>Run three probes, triage the diffs, fix the spec and repeat until the pass rate stops improving.</li>
+<li>Take the decision on evidence, shadow the result, then move to the next context.</li>
+</ol>
+<p class="small">Tool names reflect what's available as of late 2026. Check each against your fund's approved software list.</p>
+</div>
+</section>
+
+<script>
+{
+  for (const box of document.querySelectorAll('.code')) {
+    const pre = box.querySelector('pre');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'copy';
+    b.textContent = 'Copy';
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        b.textContent = 'Copied';
+      } catch (e) {
+        b.textContent = 'Select and copy';
+      }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+    box.appendChild(b);
+  }
+}
+</script>
+</body>
+</html>
